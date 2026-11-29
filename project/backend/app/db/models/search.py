@@ -95,6 +95,9 @@ class UserPreference(Base):
     )
     embedding: Mapped[list[float] | None] = mapped_column(Vector(1024))
     embedding_space: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    embedding_payload: Mapped[list[float] | None] = mapped_column(JSONB)
+    product_id: Mapped[str | None] = mapped_column(String(64))
+    modality: Mapped[str] = mapped_column(String(16), nullable=False, server_default="text")
     active: Mapped[bool] = mapped_column(nullable=False, server_default=text("true"))
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.current_timestamp()

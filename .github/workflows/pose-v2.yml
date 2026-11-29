@@ -1,4 +1,4 @@
-name: POSE v2 checks
+name: POSE product retrieval checks
 
 on:
   push:
@@ -53,9 +53,10 @@ jobs:
         run: .venv/bin/python -m alembic -c project/backend/alembic.ini upgrade head
       - name: Lint and typecheck
         run: |
-          .venv/bin/python -m ruff check --select E4,E7,E9,F project/backend/search_engine project/backend/tests project/backend/app/search project/backend/app/runtime project/backend/app/api/router.py project/backend/app/db/models/search.py project/backend/app/manage/settings.py project/backend/migrations/versions/0003_embedding_space_metadata.py project/backend/migrations/versions/0004_session_preferences.py project/gpu_server/generic_models.py project/gpu_server/generic_routes.py
-          .venv/bin/python -m mypy --ignore-missing-imports --follow-imports=silent --explicit-package-bases project/backend/search_engine project/backend/app/search project/backend/app/runtime
+          .venv/bin/python -m ruff check --select E4,E7,E9,F project/backend/search_engine project/backend/tests project/backend/app/search project/backend/app/runtime project/backend/app/api/router.py project/backend/app/db/models/search.py project/backend/app/db/models/product_search.py project/backend/app/repositories/product_index.py project/backend/app/manage/settings.py project/backend/migrations/versions/0003_embedding_space_metadata.py project/backend/migrations/versions/0004_session_preferences.py project/backend/migrations/versions/0005_product_retrieval.py project/gpu_server/generic_models.py project/gpu_server/generic_routes.py
+          .venv/bin/python -m mypy --ignore-missing-imports --follow-imports=silent --explicit-package-bases project/backend/search_engine project/backend/app/search project/backend/app/runtime project/backend/app/repositories/product_index.py project/backend/app/db/models/product_search.py
           cd project/frontend && npm run lint
+          npx tsc --noEmit
       - name: Run unit and frontend tests
         run: |
           .venv/bin/python -m pytest project/backend/tests -q -m "not integration"
@@ -67,5 +68,5 @@ jobs:
         run: npm run test:e2e
       - name: Run deterministic fixture evaluation
         run: |
-          .venv/bin/python -m project.backend.search_engine.evaluation.generate_dataset
-          .venv/bin/python -m project.backend.search_engine.evaluation.benchmark
+          .venv/bin/python -m project.backend.search_engine.evaluation.product_dataset
+          .venv/bin/python -m project.backend.search_engine.evaluation.product_benchmark

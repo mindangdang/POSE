@@ -1,0 +1,1420 @@
+{
+  "dataset": "pose-products-synthetic-v1",
+  "label_source": "synthetic_fixture_not_human_reviewed",
+  "corpus_size": 12,
+  "case_count": 30,
+  "development_trials": {
+    "B0_raw_lexical": {
+      "mode": "oracle_synthetic_intent",
+      "case_count": 9,
+      "config": {
+        "version": "product-v1",
+        "context_strategy": "query_only",
+        "fusion": "weighted_rrf",
+        "channel_weights": {
+          "lexical": 1.0
+        },
+        "channel_top_k": 30,
+        "candidate_budget": 60,
+        "reranker_top_k": 20,
+        "max_external_calls": 1,
+        "deadline_seconds": 30,
+        "preference_mass": 0.3,
+        "min_relevance": 0.08,
+        "negative_penalty": 0.3,
+        "offer_max_age_hours": 24,
+        "utility_enabled": false,
+        "evaluation_dataset": null,
+        "selection_split": null
+      },
+      "ranking": {
+        "recall@5": 1.0,
+        "precision@5": 0.4,
+        "ndcg@5": 0.7234276265422119,
+        "recall@10": 1.0,
+        "precision@10": 0.2,
+        "ndcg@10": 0.7234276265422119,
+        "mrr": 0.8333333333333334
+      },
+      "candidate_recall": 1.0,
+      "candidate_hit_rate": 1.0,
+      "per_channel_recall": {
+        "lexical": 1.0,
+        "semantic": 1.0,
+        "functional": 0.0,
+        "contextual": 0.0
+      },
+      "personalized_pairwise_accuracy": 0.0,
+      "personalized_ndcg@5": 0.585141439813318,
+      "hard_constraint_violation_rate": 0.0,
+      "unknown_constraint_rate": 0.25,
+      "correct_abstention_rate": null,
+      "latency_ms": {
+        "p50": 0.9799999825190753,
+        "p95": 1.2860000133514404
+      },
+      "failure_rate": 0.0,
+      "hashing_fallback_rate": 1.0,
+      "models_executed": [],
+      "cross_encoder": "unavailable",
+      "cost_per_search": null,
+      "rankings": {
+        "bag-taste-a-0": [
+          "bag-leather",
+          "bag-black-large",
+          "bag-color",
+          "bag-black"
+        ],
+        "bag-taste-a-1": [
+          "bag-leather",
+          "bag-black-large",
+          "bag-color",
+          "bag-black"
+        ],
+        "bag-taste-a-2": [
+          "bag-leather",
+          "bag-black-large",
+          "bag-color",
+          "bag-black"
+        ],
+        "bag-taste-b-0": [
+          "bag-leather",
+          "bag-black-large",
+          "bag-color",
+          "bag-black"
+        ],
+        "bag-taste-b-1": [
+          "bag-leather",
+          "bag-black-large",
+          "bag-color",
+          "bag-black"
+        ],
+        "bag-taste-b-2": [
+          "bag-leather",
+          "bag-black-large",
+          "bag-color",
+          "bag-black"
+        ],
+        "monitor-0": [
+          "stand-small"
+        ],
+        "monitor-1": [
+          "stand-small"
+        ],
+        "monitor-2": [
+          "stand-small"
+        ]
+      }
+    },
+    "B3_structured_dense": {
+      "mode": "oracle_synthetic_intent",
+      "case_count": 9,
+      "config": {
+        "version": "product-v1",
+        "context_strategy": "fusion",
+        "fusion": "weighted_rrf",
+        "channel_weights": {
+          "semantic": 1.0
+        },
+        "channel_top_k": 30,
+        "candidate_budget": 60,
+        "reranker_top_k": 20,
+        "max_external_calls": 1,
+        "deadline_seconds": 30,
+        "preference_mass": 0.0,
+        "min_relevance": 0.08,
+        "negative_penalty": 0.3,
+        "offer_max_age_hours": 24,
+        "utility_enabled": false,
+        "evaluation_dataset": null,
+        "selection_split": null
+      },
+      "ranking": {
+        "recall@5": 1.0,
+        "precision@5": 0.4,
+        "ndcg@5": 0.7234276265422119,
+        "recall@10": 1.0,
+        "precision@10": 0.2,
+        "ndcg@10": 0.7234276265422119,
+        "mrr": 0.8333333333333334
+      },
+      "candidate_recall": 1.0,
+      "candidate_hit_rate": 1.0,
+      "per_channel_recall": {
+        "lexical": 1.0,
+        "semantic": 1.0,
+        "functional": 0.3333333333333333,
+        "contextual": 0.0
+      },
+      "personalized_pairwise_accuracy": 0.0,
+      "personalized_ndcg@5": 0.585141439813318,
+      "hard_constraint_violation_rate": 0.0,
+      "unknown_constraint_rate": 0.5,
+      "correct_abstention_rate": null,
+      "latency_ms": {
+        "p50": 1.607124984730035,
+        "p95": 2.016915997955948
+      },
+      "failure_rate": 0.0,
+      "hashing_fallback_rate": 1.0,
+      "models_executed": [],
+      "cross_encoder": "unavailable",
+      "cost_per_search": null,
+      "rankings": {
+        "bag-taste-a-0": [
+          "bag-leather",
+          "bag-black-large",
+          "bag-color",
+          "bag-black"
+        ],
+        "bag-taste-a-1": [
+          "bag-leather",
+          "bag-black-large",
+          "bag-color",
+          "bag-black"
+        ],
+        "bag-taste-a-2": [
+          "bag-leather",
+          "bag-black-large",
+          "bag-color",
+          "bag-black"
+        ],
+        "bag-taste-b-0": [
+          "bag-leather",
+          "bag-black-large",
+          "bag-color",
+          "bag-black"
+        ],
+        "bag-taste-b-1": [
+          "bag-leather",
+          "bag-black-large",
+          "bag-color",
+          "bag-black"
+        ],
+        "bag-taste-b-2": [
+          "bag-leather",
+          "bag-black-large",
+          "bag-color",
+          "bag-black"
+        ],
+        "monitor-0": [
+          "stand-small"
+        ],
+        "monitor-1": [
+          "stand-small"
+        ],
+        "monitor-2": [
+          "stand-small"
+        ]
+      }
+    },
+    "B4_context_concatenation": {
+      "mode": "oracle_synthetic_intent",
+      "case_count": 9,
+      "config": {
+        "version": "product-v1",
+        "context_strategy": "concatenation",
+        "fusion": "weighted_rrf",
+        "channel_weights": {
+          "semantic": 1.0
+        },
+        "channel_top_k": 30,
+        "candidate_budget": 60,
+        "reranker_top_k": 20,
+        "max_external_calls": 1,
+        "deadline_seconds": 30,
+        "preference_mass": 0.3,
+        "min_relevance": 0.08,
+        "negative_penalty": 0.3,
+        "offer_max_age_hours": 24,
+        "utility_enabled": false,
+        "evaluation_dataset": null,
+        "selection_split": null
+      },
+      "ranking": {
+        "recall@5": 1.0,
+        "precision@5": 0.4,
+        "ndcg@5": 0.9924512948607792,
+        "recall@10": 1.0,
+        "precision@10": 0.2,
+        "ndcg@10": 0.9924512948607792,
+        "mrr": 1.0
+      },
+      "candidate_recall": 1.0,
+      "candidate_hit_rate": 1.0,
+      "per_channel_recall": {
+        "lexical": 1.0,
+        "semantic": 1.0,
+        "functional": 0.3333333333333333,
+        "contextual": 0.0
+      },
+      "personalized_pairwise_accuracy": 0.8333333333333334,
+      "personalized_ndcg@5": 0.9886769422911689,
+      "hard_constraint_violation_rate": 0.0,
+      "unknown_constraint_rate": 0.5,
+      "correct_abstention_rate": null,
+      "latency_ms": {
+        "p50": 1.3612090260721743,
+        "p95": 1.4154999807942659
+      },
+      "failure_rate": 0.0,
+      "hashing_fallback_rate": 1.0,
+      "models_executed": [],
+      "cross_encoder": "unavailable",
+      "cost_per_search": null,
+      "rankings": {
+        "bag-taste-a-0": [
+          "bag-black",
+          "bag-black-large",
+          "bag-leather",
+          "bag-color"
+        ],
+        "bag-taste-a-1": [
+          "bag-black",
+          "bag-black-large",
+          "bag-leather",
+          "bag-color"
+        ],
+        "bag-taste-a-2": [
+          "bag-black",
+          "bag-black-large",
+          "bag-color",
+          "bag-leather"
+        ],
+        "bag-taste-b-0": [
+          "bag-color",
+          "bag-leather",
+          "bag-black-large",
+          "bag-black"
+        ],
+        "bag-taste-b-1": [
+          "bag-color",
+          "bag-leather",
+          "bag-black-large",
+          "bag-black"
+        ],
+        "bag-taste-b-2": [
+          "bag-color",
+          "bag-leather",
+          "bag-black",
+          "bag-black-large"
+        ],
+        "monitor-0": [
+          "stand-small"
+        ],
+        "monitor-1": [
+          "stand-small"
+        ],
+        "monitor-2": [
+          "stand-small"
+        ]
+      }
+    },
+    "B5_context_fusion": {
+      "mode": "oracle_synthetic_intent",
+      "case_count": 9,
+      "config": {
+        "version": "product-v1",
+        "context_strategy": "fusion",
+        "fusion": "weighted_rrf",
+        "channel_weights": {
+          "semantic": 1.0
+        },
+        "channel_top_k": 30,
+        "candidate_budget": 60,
+        "reranker_top_k": 20,
+        "max_external_calls": 1,
+        "deadline_seconds": 30,
+        "preference_mass": 0.3,
+        "min_relevance": 0.08,
+        "negative_penalty": 0.3,
+        "offer_max_age_hours": 24,
+        "utility_enabled": false,
+        "evaluation_dataset": null,
+        "selection_split": null
+      },
+      "ranking": {
+        "recall@5": 1.0,
+        "precision@5": 0.4,
+        "ndcg@5": 0.9407678369288538,
+        "recall@10": 1.0,
+        "precision@10": 0.2,
+        "ndcg@10": 0.9407678369288538,
+        "mrr": 1.0
+      },
+      "candidate_recall": 1.0,
+      "candidate_hit_rate": 1.0,
+      "per_channel_recall": {
+        "lexical": 1.0,
+        "semantic": 1.0,
+        "functional": 0.3333333333333333,
+        "contextual": 0.0
+      },
+      "personalized_pairwise_accuracy": 0.8333333333333334,
+      "personalized_ndcg@5": 0.9111517553932805,
+      "hard_constraint_violation_rate": 0.0,
+      "unknown_constraint_rate": 0.5,
+      "correct_abstention_rate": null,
+      "latency_ms": {
+        "p50": 1.2749579909723252,
+        "p95": 1.3346670020837337
+      },
+      "failure_rate": 0.0,
+      "hashing_fallback_rate": 1.0,
+      "models_executed": [],
+      "cross_encoder": "unavailable",
+      "cost_per_search": null,
+      "rankings": {
+        "bag-taste-a-0": [
+          "bag-black-large",
+          "bag-leather",
+          "bag-black",
+          "bag-color"
+        ],
+        "bag-taste-a-1": [
+          "bag-black-large",
+          "bag-leather",
+          "bag-black",
+          "bag-color"
+        ],
+        "bag-taste-a-2": [
+          "bag-black",
+          "bag-black-large",
+          "bag-leather",
+          "bag-color"
+        ],
+        "bag-taste-b-0": [
+          "bag-color",
+          "bag-leather",
+          "bag-black-large",
+          "bag-black"
+        ],
+        "bag-taste-b-1": [
+          "bag-color",
+          "bag-leather",
+          "bag-black-large",
+          "bag-black"
+        ],
+        "bag-taste-b-2": [
+          "bag-color",
+          "bag-leather",
+          "bag-black-large",
+          "bag-black"
+        ],
+        "monitor-0": [
+          "stand-small"
+        ],
+        "monitor-1": [
+          "stand-small"
+        ],
+        "monitor-2": [
+          "stand-small"
+        ]
+      }
+    },
+    "B7_multi_vector": {
+      "mode": "oracle_synthetic_intent",
+      "case_count": 9,
+      "config": {
+        "version": "product-v1",
+        "context_strategy": "fusion",
+        "fusion": "weighted_rrf",
+        "channel_weights": {
+          "lexical": 0.2,
+          "semantic": 0.45,
+          "functional": 0.2,
+          "contextual": 0.1,
+          "visual": 0.25,
+          "external": 0.1
+        },
+        "channel_top_k": 30,
+        "candidate_budget": 60,
+        "reranker_top_k": 20,
+        "max_external_calls": 1,
+        "deadline_seconds": 30,
+        "preference_mass": 0.3,
+        "min_relevance": 0.08,
+        "negative_penalty": 0.3,
+        "offer_max_age_hours": 24,
+        "utility_enabled": false,
+        "evaluation_dataset": null,
+        "selection_split": null
+      },
+      "ranking": {
+        "recall@5": 1.0,
+        "precision@5": 0.4,
+        "ndcg@5": 0.9407678369288538,
+        "recall@10": 1.0,
+        "precision@10": 0.2,
+        "ndcg@10": 0.9407678369288538,
+        "mrr": 1.0
+      },
+      "candidate_recall": 1.0,
+      "candidate_hit_rate": 1.0,
+      "per_channel_recall": {
+        "lexical": 1.0,
+        "semantic": 1.0,
+        "functional": 0.3333333333333333,
+        "contextual": 0.0
+      },
+      "personalized_pairwise_accuracy": 0.8333333333333334,
+      "personalized_ndcg@5": 0.9111517553932805,
+      "hard_constraint_violation_rate": 0.0,
+      "unknown_constraint_rate": 0.5,
+      "correct_abstention_rate": null,
+      "latency_ms": {
+        "p50": 1.4317079912871122,
+        "p95": 1.885875011794269
+      },
+      "failure_rate": 0.0,
+      "hashing_fallback_rate": 1.0,
+      "models_executed": [],
+      "cross_encoder": "unavailable",
+      "cost_per_search": null,
+      "rankings": {
+        "bag-taste-a-0": [
+          "bag-black-large",
+          "bag-leather",
+          "bag-black",
+          "bag-color"
+        ],
+        "bag-taste-a-1": [
+          "bag-black-large",
+          "bag-leather",
+          "bag-black",
+          "bag-color"
+        ],
+        "bag-taste-a-2": [
+          "bag-black",
+          "bag-black-large",
+          "bag-leather",
+          "bag-color"
+        ],
+        "bag-taste-b-0": [
+          "bag-color",
+          "bag-leather",
+          "bag-black-large",
+          "bag-black"
+        ],
+        "bag-taste-b-1": [
+          "bag-color",
+          "bag-leather",
+          "bag-black-large",
+          "bag-black"
+        ],
+        "bag-taste-b-2": [
+          "bag-color",
+          "bag-leather",
+          "bag-black-large",
+          "bag-black"
+        ],
+        "monitor-0": [
+          "stand-small"
+        ],
+        "monitor-1": [
+          "stand-small"
+        ],
+        "monitor-2": [
+          "stand-small"
+        ]
+      }
+    },
+    "B8_multi_vector_utility": {
+      "mode": "oracle_synthetic_intent",
+      "case_count": 9,
+      "config": {
+        "version": "product-v1",
+        "context_strategy": "fusion",
+        "fusion": "weighted_rrf",
+        "channel_weights": {
+          "lexical": 0.2,
+          "semantic": 0.45,
+          "functional": 0.2,
+          "contextual": 0.1,
+          "visual": 0.25,
+          "external": 0.1
+        },
+        "channel_top_k": 30,
+        "candidate_budget": 60,
+        "reranker_top_k": 20,
+        "max_external_calls": 1,
+        "deadline_seconds": 30,
+        "preference_mass": 0.3,
+        "min_relevance": 0.08,
+        "negative_penalty": 0.3,
+        "offer_max_age_hours": 24,
+        "utility_enabled": true,
+        "evaluation_dataset": null,
+        "selection_split": null
+      },
+      "ranking": {
+        "recall@5": 1.0,
+        "precision@5": 0.4,
+        "ndcg@5": 0.9444049170701891,
+        "recall@10": 1.0,
+        "precision@10": 0.2,
+        "ndcg@10": 0.9444049170701891,
+        "mrr": 0.9444444444444444
+      },
+      "candidate_recall": 1.0,
+      "candidate_hit_rate": 1.0,
+      "per_channel_recall": {
+        "lexical": 1.0,
+        "semantic": 1.0,
+        "functional": 0.3333333333333333,
+        "contextual": 0.0
+      },
+      "personalized_pairwise_accuracy": 0.6666666666666666,
+      "personalized_ndcg@5": 0.9166073756052837,
+      "hard_constraint_violation_rate": 0.0,
+      "unknown_constraint_rate": 0.5,
+      "correct_abstention_rate": null,
+      "latency_ms": {
+        "p50": 1.2264580000191927,
+        "p95": 1.2757079966831952
+      },
+      "failure_rate": 0.0,
+      "hashing_fallback_rate": 1.0,
+      "models_executed": [],
+      "cross_encoder": "unavailable",
+      "cost_per_search": null,
+      "rankings": {
+        "bag-taste-a-0": [
+          "bag-black",
+          "bag-black-large",
+          "bag-leather",
+          "bag-color"
+        ],
+        "bag-taste-a-1": [
+          "bag-black",
+          "bag-black-large",
+          "bag-leather",
+          "bag-color"
+        ],
+        "bag-taste-a-2": [
+          "bag-black",
+          "bag-black-large",
+          "bag-color",
+          "bag-leather"
+        ],
+        "bag-taste-b-0": [
+          "bag-color",
+          "bag-leather",
+          "bag-black-large",
+          "bag-black"
+        ],
+        "bag-taste-b-1": [
+          "bag-color",
+          "bag-leather",
+          "bag-black-large",
+          "bag-black"
+        ],
+        "bag-taste-b-2": [
+          "bag-black",
+          "bag-black-large",
+          "bag-color",
+          "bag-leather"
+        ],
+        "monitor-0": [
+          "stand-small"
+        ],
+        "monitor-1": [
+          "stand-small"
+        ],
+        "monitor-2": [
+          "stand-small"
+        ]
+      }
+    }
+  },
+  "selected_configuration": "B4_context_concatenation",
+  "held_out_test": {
+    "mode": "oracle_synthetic_intent",
+    "case_count": 12,
+    "config": {
+      "version": "product-v1",
+      "context_strategy": "concatenation",
+      "fusion": "weighted_rrf",
+      "channel_weights": {
+        "semantic": 1.0
+      },
+      "channel_top_k": 30,
+      "candidate_budget": 60,
+      "reranker_top_k": 20,
+      "max_external_calls": 1,
+      "deadline_seconds": 30,
+      "preference_mass": 0.3,
+      "min_relevance": 0.08,
+      "negative_penalty": 0.3,
+      "offer_max_age_hours": 24,
+      "utility_enabled": false,
+      "evaluation_dataset": "pose-products-synthetic-v1",
+      "selection_split": "development"
+    },
+    "ranking": {
+      "recall@5": 0.9444444444444445,
+      "precision@5": 0.18333333333333335,
+      "ndcg@5": 0.9345649131730042,
+      "recall@10": 0.9444444444444445,
+      "precision@10": 0.09166666666666667,
+      "ndcg@10": 0.9345649131730042,
+      "mrr": 1.0
+    },
+    "candidate_recall": 0.9444444444444444,
+    "candidate_hit_rate": 1.0,
+    "per_channel_recall": {
+      "lexical": 0.5,
+      "semantic": 0.9444444444444444,
+      "functional": 0.5,
+      "contextual": 0.5
+    },
+    "personalized_pairwise_accuracy": null,
+    "personalized_ndcg@5": null,
+    "hard_constraint_violation_rate": 0.0,
+    "unknown_constraint_rate": 0.0,
+    "correct_abstention_rate": 1.0,
+    "latency_ms": {
+      "p50": 1.119979511713609,
+      "p95": 2.5009160162881017
+    },
+    "failure_rate": 0.0,
+    "hashing_fallback_rate": 0.75,
+    "models_executed": [],
+    "cross_encoder": "unavailable",
+    "cost_per_search": null,
+    "rankings": {
+      "room-0": [
+        "stand-small",
+        "lamp-warm",
+        "organizer",
+        "chair",
+        "headphones"
+      ],
+      "room-1": [
+        "stand-small",
+        "lamp-warm",
+        "organizer",
+        "chair",
+        "headphones"
+      ],
+      "room-2": [
+        "stand-small",
+        "lamp-warm",
+        "headphones",
+        "chair"
+      ],
+      "absent-0": [],
+      "absent-1": [],
+      "absent-2": [],
+      "no-shopping-0": [],
+      "no-shopping-1": [],
+      "no-shopping-2": [],
+      "chair-0": [
+        "chair"
+      ],
+      "chair-1": [
+        "chair"
+      ],
+      "chair-2": [
+        "chair"
+      ]
+    }
+  },
+  "fixture_regression_all_cases": {
+    "mode": "oracle_synthetic_intent",
+    "case_count": 30,
+    "config": {
+      "version": "product-v1",
+      "context_strategy": "fusion",
+      "fusion": "weighted_rrf",
+      "channel_weights": {
+        "lexical": 0.2,
+        "semantic": 0.45,
+        "functional": 0.2,
+        "contextual": 0.1,
+        "visual": 0.25,
+        "external": 0.1
+      },
+      "channel_top_k": 30,
+      "candidate_budget": 60,
+      "reranker_top_k": 20,
+      "max_external_calls": 1,
+      "deadline_seconds": 30,
+      "preference_mass": 0.3,
+      "min_relevance": 0.08,
+      "negative_penalty": 0.3,
+      "offer_max_age_hours": 24,
+      "utility_enabled": true,
+      "evaluation_dataset": null,
+      "selection_split": null
+    },
+    "ranking": {
+      "recall@5": 1.0,
+      "precision@5": 0.3,
+      "ndcg@5": 0.9740886831728902,
+      "recall@10": 1.0,
+      "precision@10": 0.15,
+      "ndcg@10": 0.9740886831728902,
+      "mrr": 0.9791666666666666
+    },
+    "candidate_recall": 1.0,
+    "candidate_hit_rate": 1.0,
+    "per_channel_recall": {
+      "lexical": 0.875,
+      "semantic": 0.9861111111111112,
+      "functional": 0.25,
+      "contextual": 0.125
+    },
+    "personalized_pairwise_accuracy": 0.6666666666666666,
+    "personalized_ndcg@5": 0.9395826861441415,
+    "hard_constraint_violation_rate": 0.0,
+    "unknown_constraint_rate": 0.16666666666666666,
+    "correct_abstention_rate": 1.0,
+    "latency_ms": {
+      "p50": 1.216187491081655,
+      "p95": 2.026333997491747
+    },
+    "failure_rate": 0.0,
+    "hashing_fallback_rate": 0.9,
+    "models_executed": [],
+    "cross_encoder": "unavailable",
+    "cost_per_search": null,
+    "rankings": {
+      "bag-taste-a-0": [
+        "bag-black",
+        "bag-black-large",
+        "bag-leather",
+        "bag-color"
+      ],
+      "bag-taste-a-1": [
+        "bag-black",
+        "bag-black-large",
+        "bag-leather",
+        "bag-color"
+      ],
+      "bag-taste-a-2": [
+        "bag-black",
+        "bag-black-large",
+        "bag-color",
+        "bag-leather"
+      ],
+      "bag-taste-b-0": [
+        "bag-color",
+        "bag-leather",
+        "bag-black-large",
+        "bag-black"
+      ],
+      "bag-taste-b-1": [
+        "bag-color",
+        "bag-leather",
+        "bag-black-large",
+        "bag-black"
+      ],
+      "bag-taste-b-2": [
+        "bag-black",
+        "bag-black-large",
+        "bag-color",
+        "bag-leather"
+      ],
+      "bag-budget-0": [
+        "bag-color",
+        "bag-black"
+      ],
+      "bag-budget-1": [
+        "bag-color",
+        "bag-black"
+      ],
+      "bag-budget-2": [
+        "bag-black",
+        "bag-color"
+      ],
+      "room-0": [
+        "stand-small",
+        "organizer",
+        "lamp-warm",
+        "chair",
+        "headphones"
+      ],
+      "room-1": [
+        "stand-small",
+        "organizer",
+        "lamp-warm",
+        "headphones",
+        "chair"
+      ],
+      "room-2": [
+        "stand-small",
+        "lamp-warm",
+        "headphones",
+        "organizer",
+        "chair"
+      ],
+      "monitor-0": [
+        "stand-small"
+      ],
+      "monitor-1": [
+        "stand-small"
+      ],
+      "monitor-2": [
+        "stand-small"
+      ],
+      "absent-0": [],
+      "absent-1": [],
+      "absent-2": [],
+      "kettle-0": [
+        "kettle"
+      ],
+      "kettle-1": [
+        "kettle"
+      ],
+      "kettle-2": [
+        "kettle"
+      ],
+      "no-shopping-0": [],
+      "no-shopping-1": [],
+      "no-shopping-2": [],
+      "negative-0": [
+        "bag-black",
+        "bag-black-large",
+        "bag-color",
+        "bag-leather"
+      ],
+      "negative-1": [
+        "bag-black",
+        "bag-black-large",
+        "bag-leather",
+        "bag-color"
+      ],
+      "negative-2": [
+        "bag-black",
+        "bag-color",
+        "bag-black-large",
+        "bag-leather"
+      ],
+      "chair-0": [
+        "chair"
+      ],
+      "chair-1": [
+        "chair"
+      ],
+      "chair-2": [
+        "chair"
+      ]
+    }
+  },
+  "development_ablations": {
+    "preference_off": {
+      "mode": "oracle_synthetic_intent",
+      "case_count": 9,
+      "config": {
+        "version": "product-v1",
+        "context_strategy": "fusion",
+        "fusion": "weighted_rrf",
+        "channel_weights": {
+          "lexical": 0.2,
+          "semantic": 0.45,
+          "functional": 0.2,
+          "contextual": 0.1,
+          "visual": 0.25,
+          "external": 0.1
+        },
+        "channel_top_k": 30,
+        "candidate_budget": 60,
+        "reranker_top_k": 20,
+        "max_external_calls": 1,
+        "deadline_seconds": 30,
+        "preference_mass": 0.3,
+        "min_relevance": 0.08,
+        "negative_penalty": 0.3,
+        "offer_max_age_hours": 24,
+        "utility_enabled": true,
+        "evaluation_dataset": null,
+        "selection_split": null
+      },
+      "ranking": {
+        "recall@5": 1.0,
+        "precision@5": 0.4,
+        "ndcg@5": 0.7234276265422119,
+        "recall@10": 1.0,
+        "precision@10": 0.2,
+        "ndcg@10": 0.7234276265422119,
+        "mrr": 0.8333333333333334
+      },
+      "candidate_recall": 1.0,
+      "candidate_hit_rate": 1.0,
+      "per_channel_recall": {
+        "lexical": 1.0,
+        "semantic": 1.0,
+        "functional": 0.3333333333333333,
+        "contextual": 0.0
+      },
+      "personalized_pairwise_accuracy": 0.0,
+      "personalized_ndcg@5": 0.585141439813318,
+      "hard_constraint_violation_rate": 0.0,
+      "unknown_constraint_rate": 0.5,
+      "correct_abstention_rate": null,
+      "latency_ms": {
+        "p50": 1.164832996437326,
+        "p95": 1.563290978083387
+      },
+      "failure_rate": 0.0,
+      "hashing_fallback_rate": 1.0,
+      "models_executed": [],
+      "cross_encoder": "unavailable",
+      "cost_per_search": null,
+      "rankings": {
+        "bag-taste-a-0": [
+          "bag-leather",
+          "bag-black-large",
+          "bag-color",
+          "bag-black"
+        ],
+        "bag-taste-a-1": [
+          "bag-leather",
+          "bag-black-large",
+          "bag-color",
+          "bag-black"
+        ],
+        "bag-taste-a-2": [
+          "bag-leather",
+          "bag-black-large",
+          "bag-color",
+          "bag-black"
+        ],
+        "bag-taste-b-0": [
+          "bag-leather",
+          "bag-black-large",
+          "bag-color",
+          "bag-black"
+        ],
+        "bag-taste-b-1": [
+          "bag-leather",
+          "bag-black-large",
+          "bag-color",
+          "bag-black"
+        ],
+        "bag-taste-b-2": [
+          "bag-leather",
+          "bag-black-large",
+          "bag-color",
+          "bag-black"
+        ],
+        "monitor-0": [
+          "stand-small"
+        ],
+        "monitor-1": [
+          "stand-small"
+        ],
+        "monitor-2": [
+          "stand-small"
+        ]
+      }
+    },
+    "affordance_off": {
+      "mode": "oracle_synthetic_intent",
+      "case_count": 9,
+      "config": {
+        "version": "product-v1",
+        "context_strategy": "fusion",
+        "fusion": "weighted_rrf",
+        "channel_weights": {
+          "lexical": 0.2,
+          "semantic": 0.45,
+          "functional": 0.2,
+          "contextual": 0.1,
+          "visual": 0.25,
+          "external": 0.1
+        },
+        "channel_top_k": 30,
+        "candidate_budget": 60,
+        "reranker_top_k": 20,
+        "max_external_calls": 1,
+        "deadline_seconds": 30,
+        "preference_mass": 0.3,
+        "min_relevance": 0.08,
+        "negative_penalty": 0.3,
+        "offer_max_age_hours": 24,
+        "utility_enabled": true,
+        "evaluation_dataset": null,
+        "selection_split": null
+      },
+      "ranking": {
+        "recall@5": 1.0,
+        "precision@5": 0.4,
+        "ndcg@5": 0.9444049170701891,
+        "recall@10": 1.0,
+        "precision@10": 0.2,
+        "ndcg@10": 0.9444049170701891,
+        "mrr": 0.9444444444444444
+      },
+      "candidate_recall": 1.0,
+      "candidate_hit_rate": 1.0,
+      "per_channel_recall": {
+        "lexical": 1.0,
+        "semantic": 1.0,
+        "functional": 0.0,
+        "contextual": 0.0
+      },
+      "personalized_pairwise_accuracy": 0.6666666666666666,
+      "personalized_ndcg@5": 0.9166073756052837,
+      "hard_constraint_violation_rate": 0.0,
+      "unknown_constraint_rate": 0.5,
+      "correct_abstention_rate": null,
+      "latency_ms": {
+        "p50": 1.3718339905608445,
+        "p95": 1.8120830063708127
+      },
+      "failure_rate": 0.0,
+      "hashing_fallback_rate": 1.0,
+      "models_executed": [],
+      "cross_encoder": "unavailable",
+      "cost_per_search": null,
+      "rankings": {
+        "bag-taste-a-0": [
+          "bag-black",
+          "bag-black-large",
+          "bag-leather",
+          "bag-color"
+        ],
+        "bag-taste-a-1": [
+          "bag-black",
+          "bag-black-large",
+          "bag-leather",
+          "bag-color"
+        ],
+        "bag-taste-a-2": [
+          "bag-black",
+          "bag-black-large",
+          "bag-color",
+          "bag-leather"
+        ],
+        "bag-taste-b-0": [
+          "bag-color",
+          "bag-leather",
+          "bag-black-large",
+          "bag-black"
+        ],
+        "bag-taste-b-1": [
+          "bag-color",
+          "bag-leather",
+          "bag-black-large",
+          "bag-black"
+        ],
+        "bag-taste-b-2": [
+          "bag-black",
+          "bag-black-large",
+          "bag-color",
+          "bag-leather"
+        ],
+        "monitor-0": [
+          "stand-small"
+        ],
+        "monitor-1": [
+          "stand-small"
+        ],
+        "monitor-2": [
+          "stand-small"
+        ]
+      }
+    },
+    "small_union_top2": {
+      "mode": "oracle_synthetic_intent",
+      "case_count": 9,
+      "config": {
+        "version": "product-v1",
+        "context_strategy": "fusion",
+        "fusion": "weighted_rrf",
+        "channel_weights": {
+          "lexical": 0.2,
+          "semantic": 0.45,
+          "functional": 0.2,
+          "contextual": 0.1,
+          "visual": 0.25,
+          "external": 0.1
+        },
+        "channel_top_k": 2,
+        "candidate_budget": 60,
+        "reranker_top_k": 20,
+        "max_external_calls": 1,
+        "deadline_seconds": 30,
+        "preference_mass": 0.3,
+        "min_relevance": 0.08,
+        "negative_penalty": 0.3,
+        "offer_max_age_hours": 24,
+        "utility_enabled": true,
+        "evaluation_dataset": null,
+        "selection_split": null
+      },
+      "ranking": {
+        "recall@5": 0.925925925925926,
+        "precision@5": 0.35555555555555557,
+        "ndcg@5": 0.727646706433717,
+        "recall@10": 0.925925925925926,
+        "precision@10": 0.17777777777777778,
+        "ndcg@10": 0.727646706433717,
+        "mrr": 0.8333333333333334
+      },
+      "candidate_recall": 0.9259259259259259,
+      "candidate_hit_rate": 1.0,
+      "per_channel_recall": {
+        "lexical": 0.7222222222222222,
+        "semantic": 0.7222222222222222,
+        "functional": 0.3333333333333333,
+        "contextual": 0.0
+      },
+      "personalized_pairwise_accuracy": 0.4166666666666667,
+      "personalized_ndcg@5": 0.5914700596505754,
+      "hard_constraint_violation_rate": 0.0,
+      "unknown_constraint_rate": 0.5,
+      "correct_abstention_rate": null,
+      "latency_ms": {
+        "p50": 1.1847910063806921,
+        "p95": 1.3107499980833381
+      },
+      "failure_rate": 0.0,
+      "hashing_fallback_rate": 1.0,
+      "models_executed": [],
+      "cross_encoder": "unavailable",
+      "cost_per_search": null,
+      "rankings": {
+        "bag-taste-a-0": [
+          "bag-black-large",
+          "bag-leather"
+        ],
+        "bag-taste-a-1": [
+          "bag-black-large",
+          "bag-leather"
+        ],
+        "bag-taste-a-2": [
+          "bag-black-large",
+          "bag-black",
+          "bag-leather"
+        ],
+        "bag-taste-b-0": [
+          "bag-leather",
+          "bag-color",
+          "bag-black-large"
+        ],
+        "bag-taste-b-1": [
+          "bag-leather",
+          "bag-color",
+          "bag-black-large"
+        ],
+        "bag-taste-b-2": [
+          "bag-leather",
+          "bag-color",
+          "bag-black-large"
+        ],
+        "monitor-0": [
+          "stand-small"
+        ],
+        "monitor-1": [
+          "stand-small"
+        ],
+        "monitor-2": [
+          "stand-small"
+        ]
+      }
+    },
+    "exact_full_corpus_reference": {
+      "mode": "oracle_synthetic_intent",
+      "case_count": 9,
+      "config": {
+        "version": "product-v1",
+        "context_strategy": "fusion",
+        "fusion": "weighted_rrf",
+        "channel_weights": {
+          "lexical": 0.2,
+          "semantic": 0.45,
+          "functional": 0.2,
+          "contextual": 0.1,
+          "visual": 0.25,
+          "external": 0.1
+        },
+        "channel_top_k": 12,
+        "candidate_budget": 60,
+        "reranker_top_k": 20,
+        "max_external_calls": 1,
+        "deadline_seconds": 30,
+        "preference_mass": 0.3,
+        "min_relevance": 0.08,
+        "negative_penalty": 0.3,
+        "offer_max_age_hours": 24,
+        "utility_enabled": true,
+        "evaluation_dataset": null,
+        "selection_split": null
+      },
+      "ranking": {
+        "recall@5": 1.0,
+        "precision@5": 0.4,
+        "ndcg@5": 0.9444049170701891,
+        "recall@10": 1.0,
+        "precision@10": 0.2,
+        "ndcg@10": 0.9444049170701891,
+        "mrr": 0.9444444444444444
+      },
+      "candidate_recall": 1.0,
+      "candidate_hit_rate": 1.0,
+      "per_channel_recall": {
+        "lexical": 1.0,
+        "semantic": 1.0,
+        "functional": 0.3333333333333333,
+        "contextual": 0.0
+      },
+      "personalized_pairwise_accuracy": 0.6666666666666666,
+      "personalized_ndcg@5": 0.9166073756052837,
+      "hard_constraint_violation_rate": 0.0,
+      "unknown_constraint_rate": 0.5,
+      "correct_abstention_rate": null,
+      "latency_ms": {
+        "p50": 1.3551250158343464,
+        "p95": 1.7369170091114938
+      },
+      "failure_rate": 0.0,
+      "hashing_fallback_rate": 1.0,
+      "models_executed": [],
+      "cross_encoder": "unavailable",
+      "cost_per_search": null,
+      "rankings": {
+        "bag-taste-a-0": [
+          "bag-black",
+          "bag-black-large",
+          "bag-leather",
+          "bag-color"
+        ],
+        "bag-taste-a-1": [
+          "bag-black",
+          "bag-black-large",
+          "bag-leather",
+          "bag-color"
+        ],
+        "bag-taste-a-2": [
+          "bag-black",
+          "bag-black-large",
+          "bag-color",
+          "bag-leather"
+        ],
+        "bag-taste-b-0": [
+          "bag-color",
+          "bag-leather",
+          "bag-black-large",
+          "bag-black"
+        ],
+        "bag-taste-b-1": [
+          "bag-color",
+          "bag-leather",
+          "bag-black-large",
+          "bag-black"
+        ],
+        "bag-taste-b-2": [
+          "bag-black",
+          "bag-black-large",
+          "bag-color",
+          "bag-leather"
+        ],
+        "monitor-0": [
+          "stand-small"
+        ],
+        "monitor-1": [
+          "stand-small"
+        ],
+        "monitor-2": [
+          "stand-small"
+        ]
+      }
+    }
+  },
+  "end_to_end": {
+    "mode": "end_to_end_literal_parser",
+    "case_count": 12,
+    "config": {
+      "version": "product-v1",
+      "context_strategy": "concatenation",
+      "fusion": "weighted_rrf",
+      "channel_weights": {
+        "semantic": 1.0
+      },
+      "channel_top_k": 30,
+      "candidate_budget": 60,
+      "reranker_top_k": 20,
+      "max_external_calls": 1,
+      "deadline_seconds": 30,
+      "preference_mass": 0.3,
+      "min_relevance": 0.08,
+      "negative_penalty": 0.3,
+      "offer_max_age_hours": 24,
+      "utility_enabled": false,
+      "evaluation_dataset": "pose-products-synthetic-v1",
+      "selection_split": "development"
+    },
+    "ranking": {
+      "recall@5": 0.5,
+      "precision@5": 0.05000000000000001,
+      "ndcg@5": 0.5,
+      "recall@10": 0.5,
+      "precision@10": 0.025000000000000005,
+      "ndcg@10": 0.5,
+      "mrr": 0.5
+    },
+    "candidate_recall": 0.5555555555555556,
+    "candidate_hit_rate": 0.6666666666666666,
+    "per_channel_recall": {
+      "lexical": 0.5,
+      "semantic": 0.5555555555555556,
+      "functional": 0.0,
+      "contextual": 0.0
+    },
+    "personalized_pairwise_accuracy": null,
+    "personalized_ndcg@5": null,
+    "hard_constraint_violation_rate": 0.0,
+    "unknown_constraint_rate": 0.0,
+    "correct_abstention_rate": 1.0,
+    "latency_ms": {
+      "p50": 1.1968539911322296,
+      "p95": 1.5783330018166453
+    },
+    "failure_rate": 0.0,
+    "hashing_fallback_rate": 0.8333333333333334,
+    "models_executed": [],
+    "cross_encoder": "unavailable",
+    "cost_per_search": null,
+    "rankings": {
+      "room-0": [],
+      "room-1": [],
+      "room-2": [],
+      "absent-0": [],
+      "absent-1": [],
+      "absent-2": [],
+      "no-shopping-0": [],
+      "no-shopping-1": [],
+      "no-shopping-2": [],
+      "chair-0": [
+        "chair",
+        "organizer",
+        "stand-small",
+        "lamp-warm"
+      ],
+      "chair-1": [
+        "chair",
+        "lamp-warm"
+      ],
+      "chair-2": [
+        "chair"
+      ]
+    }
+  },
+  "unavailable": {
+    "B1_llm_rewrite_lexical": "No configured real LLM",
+    "B2_llm_rewrite_dense": "No configured real LLM/encoder",
+    "B6_multimodal": "No image vectors in this corpus; channel correctness is tested with labeled test vectors only",
+    "B9_autorag": "See autorag trial report; BM25 does not imply multimodal optimization",
+    "B10_learned_tower": "No user judgments or trained checkpoint",
+    "exact_vs_ann": "All active indexes are exact; no ANN enabled"
+  },
+  "limitations": [
+    "Not human judgments or actual user quality.",
+    "Unjudged items treated as irrelevant.",
+    "Small bilingual synthetic corpus; no production latency or cost claim.",
+    "No feedback history, so temporal leakage is not evaluated."
+  ]
+}

@@ -6,7 +6,7 @@ export type Criterion = {
   weight: number;
   confidence: number;
   is_hard_constraint: boolean;
-  source: 'explicit' | 'inferred' | 'user_memory' | 'session_context';
+  source: 'explicit' | 'inferred' | 'user_memory' | 'session_context' | 'external_agent';
 };
 
 export type Preference = {
@@ -23,6 +23,7 @@ export type Preference = {
 
 export type Result = {
   document: {
+    product?: Product | null;
     document_id: string;
     canonical_url: string;
     title: string;
@@ -41,6 +42,26 @@ export type Result = {
     criterion_id: string;
     status: 'satisfied' | 'violated' | 'unknown';
     evidence_excerpt?: string | null;
+  }>;
+};
+
+export type Product = {
+  product_id: string;
+  title: string;
+  brand?: string | null;
+  category?: string | null;
+  description: string;
+  image_urls: string[];
+  source_evidence: string[];
+  offers: Array<{
+    offer_id: string;
+    merchant: string;
+    product_url: string;
+    price: number | null;
+    currency: string;
+    availability: 'in_stock' | 'out_of_stock' | 'unknown';
+    observed_at: string | null;
+    source: string;
   }>;
 };
 

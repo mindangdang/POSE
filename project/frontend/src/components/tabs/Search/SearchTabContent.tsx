@@ -25,7 +25,7 @@ import {
 } from './searchConfig';
 import { saveItemToFeed } from '../../../hooks/itemService';
 import { trackEvent } from '../../../lib/analytics';
-import { GenericSearchPage } from '../../../features/generic-search/GenericSearchPage';
+import { ProductSearchPage } from '../../../features/product-search/ProductSearchPage';
 
 type SearchTabContentProps = {
   onItemsChange: React.Dispatch<React.SetStateAction<SavedItem[]>>;
@@ -282,6 +282,6 @@ export function SearchTabContent({
       />
     </>
   ) : (
-    <GenericSearchPage onUseLegacy={() => setShowLegacySearch(true)} />
+    <ProductSearchPage onUseLegacy={() => setShowLegacySearch(true)} />
   );
 }

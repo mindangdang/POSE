@@ -1,23 +1,36 @@
-# Personalization
+# Context and preference memory
 
-## Preference records
+POSE uses pretrained or explicit hashing representations and deterministic fusion.
+There is no randomly initialized or supposedly trained neural tower.
 
-Preferences contain an attribute, value, polarity, weight, confidence, scope (`session`, `domain`, `global`), source (`explicit`, `inferred`), timestamps, and optional embedding/evidence IDs. Users can list, create, patch, and delete long-term preferences through `/api/v2/preferences`. Session preferences are held only in the active search process.
+Query-only is an unpersonalized baseline. Concatenation uses bounded current intent,
+context and positive related preferences. Fusion starts from a normalized 0.65 original
+query + 0.35 structured-intent anchor. Preference mass is at most 0.3 by default and
+uses absolute relevance × importance × confidence × recency. Weak signals are not
+softmax-renormalized to full strength. Negative vectors are not subtracted as a proxy
+for logical negation; ranking carries an independent negative penalty even for
+negative-only profiles and when optional positive utility is disabled.
 
-The search retrieves up to five query-relevant preferences. Selection considers lexical overlap with a small synonym map, scope compatibility, weight, confidence, and recency decay for inferred preferences. BGE-M3 query-to-preference similarity is used when the optional model server responds. Unrelated preferences are not sent to the intent LLM.
+Session IDs must match, domain preferences require a matching requested category/task,
+and explicit conflicting criteria override memory. The selection limit is eight
+related text preferences. Image taste is used only in related categories or the
+current session, or through explicit reference-product IDs. Cross-category image taste
+transfer is unvalidated. Missing/changed model spaces cannot be compared.
 
-## Query-conditioned representation
+Compatible stored preference/product embeddings are consumed before new inference.
+Preference edits invalidate embeddings, product content changes invalidate product
+vectors, and model/preprocessing changes require a new space key. JSON payload storage
+allows 256d hashing, 768d images and 1024d text **without comparing them**.
 
-`QueryEncoder` combines a normalized original query vector with a weighted preference vector. The temperature-softmax weights preferences by query relevance. Current explicit criteria remain ahead of preference memory, inferred preferences remain soft, and a conflicting explicit query is allowed to override memory. When the BGE server is unavailable, a stable hashing vector keeps the path deterministic. This is a training-free representation, not a learned two-tower model.
+Likes, dislikes and saves create explicit scoped product taste (with the stored image
+vector when available, otherwise product text vector). The same owner/product/scope ID
+is updated instead of accumulating duplicate preferences. Session signals persist to
+PostgreSQL when configured and remain isolated by owner/browser session. Related-search
+signals use the product category as their domain. Clicks/dismissals/pairwise choices are
+recorded but are not automatically used as training labels. No-click is never negative.
+Users can edit values, polarity and weight or delete long-term preferences.
 
-## Ranking and opt-out
-
-Personalization uses both query-conditioned dense retrieval and a soft utility feature. Disabling personalization removes preferences before preference retrieval, does not build a personalized vector, and rebalances RRF weights. The same candidate/query inputs therefore use a profile-independent ranking path.
-
-Ranking scores are bounded utility scores, not calibrated relevance probabilities. Hard violations are excluded. Unknown hard criteria are not marked verified. Reasons shown in the UI are generated from actual matching and evidence features.
-
-## Feedback rules
-
-Feedback is tied to an owned search and a result actually exposed in that search. The API enforces client idempotency keys per authenticated user. Ordinary click, like, dislike, and dismiss events are recorded but do not by themselves infer an attribute preference. `PREFERENCE_UPDATE` requires an explicit typed preference; session scope remains local to that search and related-search scope persists the explicit preference. Preference weight updates are not yet automatically learned from criterion-correction events.
-
-The result impression table records displayed results, but no-click is never used as a negative label. Document vectors are cached by model, version, and content hash. The database has an optional 1024-dimensional preference embedding column, but the application does not yet persist or reuse those preference vectors across requests.
+Personalization opt-out ignores stored signals at both retrieval and ranking. Explicit
+preferences in the current structured request remain part of the request. Raw user
+profiles are not sent to external discovery. Durable event replay and implicit model
+training remain outside the implemented path.

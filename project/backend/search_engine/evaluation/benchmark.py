@@ -16,7 +16,7 @@ from project.backend.search_engine.evaluation.metrics import (
     personalized_pairwise_accuracy,
 )
 from project.backend.search_engine.models import ModelServerClient, SearchModelClient
-from project.backend.search_engine.pipeline import SearchPipeline
+from project.backend.search_engine.evaluation.legacy_pipeline import SearchPipeline
 from project.backend.search_engine.schemas import Preference, SearchContext, SearchRequest
 from project.backend.search_engine.sources.fixture import FixtureSearchProvider
 

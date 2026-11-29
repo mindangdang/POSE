@@ -1,67 +1,95 @@
-# Search pipeline
+# Product search pipeline and API
 
-## Request flow
+## Inputs
 
-1. Validate `SearchRequest`, context, limit, and typed criteria.
-2. Load only the authenticated user's active preferences and select up to five relevant entries.
-3. Parse structured intent with an optional OpenAI-compatible local LLM; deterministic parsing handles fallback and fixture mode.
-4. Ask for clarification when location-dependent intent has no location.
-5. Search the optional PostgreSQL/pgvector cache with the query embedding while searching up to three distinct subqueries concurrently through a source adapter.
-6. Canonicalize and deduplicate URLs, retaining cache and source rank per query.
-7. Run BM25 and dense retrieval, then weighted reciprocal rank fusion across cached, external, sparse, dense, and personalized dense channels. If BGE vectors are unavailable, use stable hashing vectors.
-8. Optionally fetch evidence for up to 15 public HTML pages with URL, redirect, MIME, size, timeout, and robots checks; emit an evidence-stage event and trace summary.
-9. Rerank up to the configured candidate limit (30 by default) when the model server is available; use transformed sigmoid scores only as one relevance feature.
-10. Evaluate explicit criteria and exclusions. A hard violation is excluded; an unknown hard condition remains unverified.
-11. Rank by relevance, preference compatibility, criterion evidence, and uncertainty, then return verified and unverified sets separately.
-12. If fewer than three verified results remain or a hard criterion lacks verified evidence, run one deterministic refinement round within the shared 60-second, six-call budget.
+`POST /api/v3/search` requires `input_type`; OpenAPI advertises a discriminated union.
+Both forms use the same authenticated lifecycle and product core. `/api/v2/search`
+accepts the historical natural-language body as a compatibility alias.
 
-```mermaid
-flowchart TD
-  A[Load context] --> B[Select preferences]
-  B --> C[Parse intent]
-  C -->|missing required context| Q[Clarification]
-  C -->|ready| D[Search up to 3 subqueries]
-  D --> E[Normalize and deduplicate]
-  E --> F[BM25 + dense + RRF]
-  F --> G[Optional evidence + reranker]
-  G --> H[Constraint and utility ranking]
-  H --> I{Coverage sufficient?}
-  I -->|no, budget remains| D
-  I -->|yes or budget spent| J[Return results and trace]
+```json
+{"input_type":"natural_language","query":"5만원 이하의 미니멀 가방","personalization_enabled":true,"session_id":"browser-1","limit":5}
 ```
 
-## Runtime budgets
+```json
+{
+  "input_type": "structured_intent",
+  "intent": {
+    "original_query": "집중이 잘 되는 방을 만들고 싶어",
+    "objective": "시각적으로 정돈된 공부 환경",
+    "need_hypotheses": [{"value":"시각적 복잡성 감소","source":"external_agent","confidence":0.8}],
+    "functional_intents": [{"value":"책상 정리","source":"external_agent"}],
+    "soft_preferences": [{"value":"미니멀 디자인"}],
+    "negative_preferences": [{"value":"가죽"}],
+    "criteria": [{"id":"budget","attribute":"price","operator":"lte","value":50000,"weight":1,"confidence":1,"source":"explicit","is_hard_constraint":true},
+                 {"id":"currency","attribute":"currency","operator":"eq","value":"KRW","weight":1,"confidence":1,"source":"explicit","is_hard_constraint":true}],
+    "target_categories": [],
+    "reference_product_ids": []
+  },
+  "personalization_enabled": true,
+  "context": {"session_id":"browser-1","task_context":"좁은 공부방"}
+}
+```
 
-Default settings are in `project/backend/app/manage/settings.py` and can be overridden through `project/backend/.env`:
+The reused canonical contract is `SearchIntent`: hard/soft criteria are distinguished
+by `is_hard_constraint`; it does not duplicate them into another constraint schema.
+`condition` composes criterion leaves with `and`, `or`, `not`. Leaves sharing IDs with
+flat criteria are evaluated only in their expression, preserving OR semantics.
+Conditions are bounded to eight levels and 64 nodes. An expression cannot mix hard and soft leaves, and duplicate criterion IDs must have identical definitions. Inferred hard criteria are rejected.
+Explicit categories restrict every retrieval channel. `product_search_required=false`
+returns an empty completed response. Direct structured intent never invokes the LLM.
 
-| Budget | Default |
-| --- | ---: |
-| Search rounds | 2 |
-| Queries per round | 3 |
-| External query calls | 6 |
-| Concurrent provider requests | 4 |
-| Candidate documents | 50 |
-| Evidence fetches | 15 |
-| Reranker candidates | 30 |
-| Results | 10 |
-| Deadline | 60 s |
+With `LLM_BASE_URL`, the existing JSON client proposes typed needs and product intent.
+Without it, a conservative literal parser extracts explicit KRW upper budgets and
+explicit no-purchase statements. It **does not claim semantic need decomposition**;
+it returns a warning and preserves the query. Agents can supply validated needs directly.
 
-`LLM_MAX_RETRIES` defaults to one retry with capped exponential backoff. `SEARCH_RELEVANCE_WEIGHT`, `SEARCH_PREFERENCE_WEIGHT`, `SEARCH_CONSTRAINT_WEIGHT`, `SEARCH_EVIDENCE_WEIGHT`, `SEARCH_UNCERTAINTY_PENALTY`, and `SEARCH_RESULT_THRESHOLD` control the utility ranker. Pydantic bounds candidate counts, retry counts, and feature weights.
+## Execution
 
-The workflow is finite; no open-ended ReAct loop runs. The current retry planner is deterministic and appends unmet hard-criterion values or a small set of generic query suffixes. It is not an LLM-selected action/tool registry. PostgreSQL cache failures are recorded and fall back to the external provider path.
+1. Validate/parse intent and apply explicit edits.
+2. Select related preferences; opt-out excludes stored memory. Encode query/context.
+3. Reuse product vectors keyed by full space plus content hash. Fixture seeding is
+   explicit; persisted corpora are indexed with the offline import command.
+4. Independently retrieve lexical, semantic and requested functional/contextual/visual
+   channels. Retrieve with the actual context vector in PostgreSQL, before LIMIT.
+5. Fuse union candidates by ID; filter known hard violations before total budget.
+6. Send only fused, eligible top candidates to the optional cross-encoder.
+7. Apply independent negative preference penalties, hard checks and uncertainty.
+8. Return insufficient/partial results when coverage is low. No filler products.
 
-## Evidence semantics
+Default budgets: 30 candidates/channel, 60 fused candidates, 20 reranker inputs,
+30 seconds plus at most 0.5 seconds for deterministic deadline finalization, one
+external discovery call if an adapter is explicitly injected. Runtime concurrency is
+four searches. Cancellation propagates; deadlines use the same hard-check function.
+The workflow is deterministic; there is no autonomous ReAct tool loop or trained agent.
+Coverage traces record FINISH and a reason code. The old LangGraph loop is offline only.
 
-Metadata or text can satisfy a criterion only when a supporting signal is present. A mismatch in structured metadata or positive evidence for an exclusion marks a violation. A missing mention is unknown, not proof of absence. Evidence fetch failures preserve snippet-only results and do not invent facts.
+Model unavailability is visible. Initial text failure selects hashing for the entire
+text representation. A later context failure recomputes all text vectors in hashing;
+a product encoding failure disables text-vector channels. No real/hash space mixing.
+The database may have no hashing vectors; lexical retrieval still works. There is no
+provider-to-fixture failover. Missing visual vectors disable visual retrieval with a warning.
 
-## API and events
+## Results and operations
 
-- `POST /api/v2/search` returns a `search_id` with accepted status.
-- `GET /api/v2/search/{search_id}` is the recovery path for status and final results.
-- `POST /api/v2/search/{search_id}/clarify` starts a follow-up search with added context.
-- `POST /api/v2/search/{search_id}/cancel` cancels its background task when possible.
-- `WS /api/v2/ws/{search_id}?token=...` streams owner-checked events that include `search_id`.
+Results retain the compatibility envelope `verified_results` / `unverified_results`;
+each `document.product` contains the Product and compatible Offers. `document_id` equals
+product ID and is retained for historical impression/feedback persistence. Price and
+availability checks only trust offers observed within 24 hours, with matching currency.
+Unknown required facts remain unverified; model-inferred attributes cannot verify them.
+Scores are utility values, not calibrated relevance probabilities.
 
-Events include `EVIDENCE_CHECK_STARTED` even when evidence fetching is disabled or no candidate needs fetching, so clients can display a consistent stage transition.
+| Method | v3 path | Operation |
+|---|---|---|
+| POST / GET | `/search`, `/search/{search_id}` | Start / recover owned search |
+| POST | `/search/{search_id}/clarify`, `/search/{search_id}/cancel` | New clarified run / cancel |
+| POST | `/feedback` | Idempotent exposed-product feedback |
+| GET / POST | `/preferences` | List / create owned long-term preferences |
+| PATCH / DELETE | `/preferences/{id}` | Edit / delete |
+| GET | `/products/{product_id}` | Indexed public product/offer detail |
+| GET | `/health` | Service liveness (not model availability) |
+| WS | `/ws/{search_id}?token=...` | Owner-checked lifecycle events |
 
-Polling remains the frontend recovery path. After a backend restart, completed state can be recovered from PostgreSQL; in-memory WebSocket history cannot.
+Clarification accepts location/task context/criterion edits; more general clarification
+UI is not implemented. Criteria edited in React are sent as structured intent, bypassing
+a fresh LLM interpretation. Pairwise events can be stored with `document_id` (preferred)
+and `compared_document_id`, both exposed. There is no pairwise UI or learned model.

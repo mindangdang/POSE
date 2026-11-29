@@ -152,3 +152,39 @@ test('a running search can be cancelled', async ({ page }) => {
   await expect.poll(() => cancelled).toBe(true);
   await expect(page.getByRole('button', { name: '검색', exact: true })).toBeVisible();
 });
+
+test('product offers show observation time and edited intent uses structured input', async ({ page }) => {
+  const submitted: Array<Record<string, unknown>> = [];
+  let feedbackCount = 0;
+  const product = { product_id: 'bag', title: '미니멀 출퇴근 가방', category: '가방', description: '노트북 수납 가방',
+    image_urls: [], source_evidence: ['https://products.example/bag'], offers: [{ offer_id: 'offer-bag', product_id: 'bag',
+      merchant: '테스트 판매처', product_url: 'https://products.example/bag', price: 49000, currency: 'KRW',
+      availability: 'in_stock', observed_at: '2026-11-28T00:00:00Z', source: 'synthetic_fixture' }] };
+  await page.route('**/api/v2/search', async route => {
+    submitted.push(route.request().postDataJSON());
+    await route.fulfill({ json: { search_id: `product-${submitted.length}`, status: 'queued' } });
+  });
+  await page.route('**/api/v2/search/*', route => route.fulfill({ json: { ...searchResult, status: 'partial',
+    intent: { ...searchResult.intent, original_query: '가방', objective: '출퇴근 가방', target_categories: ['가방'],
+      criteria: [{ id: 'budget', attribute: 'price', operator: 'lte', value: 50000, is_hard_constraint: true, source: 'explicit', confidence: 1, weight: 1 }] },
+    verified_results: [{ ...searchResult.verified_results[0], document: { ...searchResult.verified_results[0].document,
+      document_id: 'bag', title: product.title, product } }], warnings: ['합성 테스트 상품입니다.'] } }));
+  await page.route('**/api/v2/feedback', async route => {
+    feedbackCount++;
+    await route.fulfill({ json: { status: 'success', updated_preferences: 1 } });
+  });
+  await page.goto('/test-harness.html');
+  await page.getByLabel('검색어').fill('가방');
+  await page.getByRole('button', { name: '검색', exact: true }).click();
+  await expect(page.getByRole('heading', { name: product.title })).toBeVisible();
+  await expect(page.getByText(/49,000/)).toBeVisible();
+  await expect(page.getByText(/가격·재고 확인:/)).toBeVisible();
+  await expect(page.getByRole('link', { name: '테스트 판매처에서 보기' })).toHaveAttribute('href', 'https://products.example/bag');
+  await page.getByRole('button', { name: '좋아요' }).dblclick();
+  await expect.poll(() => feedbackCount).toBe(1);
+  await page.getByLabel('price 조건').fill('45000');
+  await page.getByRole('button', { name: '수정한 조건으로 다시 검색' }).click();
+  await expect.poll(() => submitted.length).toBe(2);
+  expect(submitted[1]).toMatchObject({ input_type: 'structured_intent',
+    intent: { target_categories: ['가방'], criteria: [{ attribute: 'price', value: 45000 }] } });
+});

@@ -129,5 +129,17 @@ class GenericModelRegistry:
             "reranker_loaded": self._reranker is not None,
         }
 
+    def embedding_contract(self, normalize: bool = True) -> dict[str, str]:
+        revision = None
+        if self._embedding is not None:
+            revision = getattr(self._embedding[2].config, "_commit_hash", None)
+            if not revision:
+                raise RuntimeError("Loaded embedding checkpoint lacks a resolved model revision")
+        return {
+            "model_version": f"{EMBEDDING_MODEL_VERSION}@{revision}" if revision else EMBEDDING_MODEL_VERSION,
+            "preprocessing_version": f"tokenizer-{revision or 'unloaded'}-truncation-{MAX_EMBEDDING_LENGTH}-v1",
+            "normalization": "l2" if normalize else "none",
+        }
+
 
 generic_models = GenericModelRegistry()

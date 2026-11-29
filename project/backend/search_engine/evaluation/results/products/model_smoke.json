@@ -1,0 +1,28 @@
+{
+  "execution": "actual in-process model routes, no mocks",
+  "embedding": {
+    "status_code": 503,
+    "response": {
+      "detail": "Embedding model unavailable: ModuleNotFoundError"
+    }
+  },
+  "reranker": {
+    "status_code": 503,
+    "response": {
+      "detail": "Reranker unavailable: ModuleNotFoundError"
+    }
+  },
+  "health": {
+    "status": "ok",
+    "service": "POSE model server",
+    "embedding_model": "BAAI/bge-m3",
+    "embedding_model_version": "bge-m3-cls-v1",
+    "embedding_pooling_method": "cls",
+    "reranker_model": "BAAI/bge-reranker-v2-m3",
+    "embedding_loaded": false,
+    "reranker_loaded": false
+  },
+  "llm_configured": false,
+  "product_api_credentials_configured": false,
+  "image_inference": "not_run: no versioned product image inference adapter or checkpoint verified"
+}

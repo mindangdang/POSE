@@ -9,7 +9,7 @@ from uuid import uuid4
 
 from fastapi import HTTPException, Request
 
-from project.backend.search_engine.pipeline import SearchPipeline
+from project.backend.search_engine.products.index import MemoryProductIndex
 from project.backend.search_engine.schemas import Preference, SearchRequest, SearchResponse
 
 
@@ -89,6 +89,8 @@ class SearchSessionRegistry:
         self.ttl = ttl
         self.max_sessions = max_sessions
         self._registry_lock = asyncio.Lock()
+        self.product_index = MemoryProductIndex()
+        self.pipeline_semaphore = asyncio.Semaphore(4)
 
     def feedback_lock(self, owner_id: str) -> asyncio.Lock:
         return self.feedback_locks.setdefault(owner_id, asyncio.Lock())
@@ -272,19 +274,11 @@ class SearchSessionRegistry:
                 item.pop("search_id", None)
                 await self.emit(session.search_id, event_type, **item)
 
-            repository = None
-            if session_factory:
-                from project.backend.app.repositories.search_cache import (
-                    PostgresCachedDocumentRepository,
-                )
-
-                repository = PostgresCachedDocumentRepository(session_factory)
-            pipeline = SearchPipeline(
-                provider=provider,
-                event_callback=emit,
-                document_repository=repository,
-            )
             try:
+                from project.backend.app.search.composition import product_index, product_pipeline
+                pipeline = product_pipeline(product_index(session_factory, self.product_index), emit)
+                if provider is not None:
+                    pipeline.provider = provider
                 preferences = [
                     *(
                         self.preferences.get(session.owner_id, [])
@@ -293,12 +287,13 @@ class SearchSessionRegistry:
                     ),
                     *session.session_preferences,
                 ]
-                result = await pipeline.run(
-                    session.request,
-                    user_id=session.owner_id,
-                    preferences=preferences,
-                    search_id=session.execution_id,
-                )
+                async with self.pipeline_semaphore:
+                    result = await pipeline.run(
+                        session.request,
+                        user_id=session.owner_id,
+                        preferences=preferences,
+                        search_id=session.execution_id,
+                    )
                 session.response = result.model_copy(
                     update={
                         "search_id": session.search_id,
@@ -310,7 +305,6 @@ class SearchSessionRegistry:
                 for preference in preferences:
                     if (
                         preference.id in selected_ids
-                        and preference.scope.value != "session"
                         and preference.embedding is not None
                         and preference.embedding_space is not None
                     ):
@@ -320,6 +314,8 @@ class SearchSessionRegistry:
                     terminal_event = "SEARCH_CLARIFICATION_REQUIRED"
                 elif target_status == "partial":
                     terminal_event = "SEARCH_PARTIAL"
+                elif target_status == "failed":
+                    terminal_event = "SEARCH_FAILED"
                 else:
                     terminal_event = "SEARCH_COMPLETED"
                 await self.transition(session, target_status, terminal_event)

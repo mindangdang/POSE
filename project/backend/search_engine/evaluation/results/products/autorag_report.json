@@ -1,0 +1,103 @@
+{
+  "status": "executed",
+  "version": "0.0.1",
+  "upstream_commit": "c652f59c8ba3c7cbb677fc16538e84c13a63ff86",
+  "dataset": "pose-products-synthetic-v1",
+  "split": "development",
+  "qa_count": 9,
+  "corpus_size": 12,
+  "models_executed": [],
+  "module": "official BM25 porter_stemmer",
+  "context_sidecar_consumed_by_autorag": false,
+  "summaries": {
+    "trial/2/product_candidate_retrieval/lexical_retrieval/summary.csv": [
+      {
+        "filename": "0.parquet",
+        "module_name": "BM25",
+        "module_params": "{'top_k': 10, 'bm25_tokenizer': 'porter_stemmer'}",
+        "execution_time": 0.0006523132324218,
+        "retrieval_f1": 0.3255633255633255,
+        "retrieval_recall": 1.0,
+        "retrieval_precision": 0.2,
+        "is_best": false
+      },
+      {
+        "filename": "1.parquet",
+        "module_name": "BM25",
+        "module_params": "{'top_k': 3, 'bm25_tokenizer': 'porter_stemmer'}",
+        "execution_time": 0.0003759066263834,
+        "retrieval_f1": 0.6555555555555556,
+        "retrieval_recall": 0.8888888888888888,
+        "retrieval_precision": 0.5555555555555555,
+        "is_best": true
+      },
+      {
+        "filename": "2.parquet",
+        "module_name": "BM25",
+        "module_params": "{'top_k': 5, 'bm25_tokenizer': 'porter_stemmer'}",
+        "execution_time": 0.0004562271965874,
+        "retrieval_f1": 0.5515873015873016,
+        "retrieval_recall": 1.0,
+        "retrieval_precision": 0.4000000000000001,
+        "is_best": false
+      }
+    ],
+    "trial/2/product_candidate_retrieval/summary.csv": [
+      {
+        "node_type": "lexical_retrieval",
+        "best_module_filename": "1.parquet",
+        "best_module_name": "BM25",
+        "best_module_params": "{'top_k': 3, 'bm25_tokenizer': 'porter_stemmer'}",
+        "best_execution_time": 0.0003759066263834
+      }
+    ],
+    "trial/2/summary.csv": [
+      {
+        "node_line_name": "product_candidate_retrieval",
+        "node_type": "lexical_retrieval",
+        "best_module_filename": "1.parquet",
+        "best_module_name": "BM25",
+        "best_module_params": "{'top_k': 3, 'bm25_tokenizer': 'porter_stemmer'}",
+        "best_execution_time": 0.0003759066263834
+      }
+    ]
+  },
+  "runtime_transfer": "candidate depth only; POSE fusion/context experiments run in its own harness",
+  "best": {
+    "node_lines": [
+      {
+        "node_line_name": "product_candidate_retrieval",
+        "nodes": [
+          {
+            "modules": [
+              {
+                "bm25_tokenizer": "porter_stemmer",
+                "module_type": "BM25",
+                "top_k": 3
+              }
+            ],
+            "node_type": "lexical_retrieval",
+            "strategy": {
+              "metrics": [
+                "retrieval_f1",
+                "retrieval_recall",
+                "retrieval_precision"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "vectordb": [
+      {
+        "client_type": "persistent",
+        "collection_name": "openai",
+        "db_type": "chroma",
+        "embedding_model": "openai",
+        "name": "default",
+        "path": "/Users/minjunkim/Documents/POSE/project/backend/search_engine/evaluation/autorag_runs/pose-products-synthetic-v1/trial/resources/chroma"
+      }
+    ]
+  },
+  "runtime_config": "product_autorag_runtime.json"
+}

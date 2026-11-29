@@ -8,7 +8,8 @@ from fastapi.testclient import TestClient
 
 from project.backend.search_engine.pipeline import SearchPipeline
 from project.backend.search_engine.schemas import SearchRequest
-from project.backend.search_engine.sources.fixture import FixtureSearchProvider
+from project.backend.search_engine.sources.product_fixture import fixture_products
+from project.backend.search_engine.products.index import MemoryProductIndex
 from project.backend.main import app as backend_app
 from project.gpu_server.main import app as model_server_app
 
@@ -25,11 +26,9 @@ class NoopModelServer:
 
 async def _run() -> None:
     response = await SearchPipeline(
-        provider=FixtureSearchProvider(),
-        use_llm=False,
-        model_client=NoopModelServer(),
-    ).run(SearchRequest(query="quiet study cafe"), user_id="smoke")
-    if response.status != "completed" or not (response.verified_results or response.unverified_results):
+        MemoryProductIndex(), seed_products=fixture_products(),
+    ).run(SearchRequest(query="가방", limit=2), user_id="smoke")
+    if response.status not in {"completed", "partial"} or not response.verified_results:
         raise SystemExit(f"Fixture smoke failed: status={response.status}")
     with patch.object(database_module, "get_settings", lambda: SimpleNamespace(neon_db_url=None)):
         with TestClient(backend_app) as backend_client:

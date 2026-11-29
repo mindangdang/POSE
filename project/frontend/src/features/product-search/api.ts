@@ -21,6 +21,7 @@ export async function createSearch(input: {
   sessionId: string;
   location?: string;
   overrides?: SearchOverrides;
+  intent?: SearchState['intent'];
 }): Promise<{ search_id: string; status: string }> {
   const context: Record<string, unknown> = { session_id: input.sessionId };
   if (input.location) context.location = input.location;
@@ -31,7 +32,11 @@ export async function createSearch(input: {
   return apiJson('/api/v2/search', {
     method: 'POST',
     body: JSON.stringify({
+      input_type: input.intent ? 'structured_intent' : 'natural_language',
       query: input.query,
+      ...(input.intent ? { intent: { ...input.intent, original_query: input.query,
+        criteria: input.overrides?.criteria ?? input.intent.criteria,
+        exclusions: input.overrides?.exclusions ?? input.intent.exclusions, condition: null } } : {}),
       personalization_enabled: input.personalizationEnabled,
       limit: 10,
       context,
@@ -56,11 +61,12 @@ export async function sendResultFeedback(
   type: 'RESULT_LIKE' | 'RESULT_DISLIKE' | 'RESULT_SAVE' | 'RESULT_DISMISS',
   reason: string,
   scope: 'session' | 'related_searches',
+  idempotencyKey: string = crypto.randomUUID(),
 ): Promise<void> {
   await apiJson('/api/v2/feedback', {
     method: 'POST',
     body: JSON.stringify({
-      idempotency_key: crypto.randomUUID(),
+      idempotency_key: idempotencyKey,
       search_id: searchId,
       document_id: result.document.document_id,
       original_rank: result.rank,

@@ -1,0 +1,2 @@
+# Isolated Python 3.12 environment. This is official Legacy, not AutoRAG 2.x.
+AutoRAG @ git+https://github.com/Marker-Inc-Korea/AutoRAG.git@c652f59c8ba3c7cbb677fc16538e84c13a63ff86#subdirectory=legacy

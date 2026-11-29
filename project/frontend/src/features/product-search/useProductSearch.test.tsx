@@ -29,7 +29,7 @@ vi.mock('./api', () => ({
   updatePreference: apiMocks.updatePreference,
 }));
 
-import { useGenericSearch } from './useGenericSearch';
+import { useProductSearch } from './useProductSearch';
 
 function deferred<T>() {
   let resolve!: (value: T) => void;
@@ -42,7 +42,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe('useGenericSearch request lifecycle', () => {
+describe('useProductSearch request lifecycle', () => {
   it('ignores a stale search response after a newer search starts', async () => {
     const staleResponse = deferred<SearchState>();
     apiMocks.createSearch
@@ -55,7 +55,7 @@ describe('useGenericSearch request lifecycle', () => {
     ));
     apiMocks.openSearchSocket.mockReturnValue(null);
 
-    const { result } = renderHook(() => useGenericSearch());
+    const { result } = renderHook(() => useProductSearch());
     act(() => result.current.setQuery('first query'));
     await act(async () => { await result.current.submitSearch(); });
     await waitFor(() => expect(apiMocks.getSearchState).toHaveBeenCalledWith('old-search'));
@@ -82,7 +82,7 @@ describe('useGenericSearch request lifecycle', () => {
     apiMocks.getSearchState.mockResolvedValue({ search_id: 'live-search', status: 'running' });
     apiMocks.openSearchSocket.mockReturnValue(socket);
 
-    const { result } = renderHook(() => useGenericSearch());
+    const { result } = renderHook(() => useProductSearch());
     act(() => result.current.setQuery('live query'));
     await act(async () => {
       await result.current.submitSearch();
@@ -93,4 +93,21 @@ describe('useGenericSearch request lifecycle', () => {
     await act(async () => { await vi.advanceTimersByTimeAsync(3600); });
     expect(apiMocks.getSearchState).toHaveBeenCalledTimes(1);
   });
+});
+
+it('does not restart polling when the socket closes after a terminal result', async () => {
+  vi.useFakeTimers();
+  const listeners: Record<string, EventListener> = {};
+  apiMocks.createSearch.mockResolvedValue({ search_id: 'terminal-search', status: 'queued' });
+  apiMocks.getSearchState.mockResolvedValue({ search_id: 'terminal-search', status: 'completed' });
+  apiMocks.openSearchSocket.mockReturnValue({
+    addEventListener: (name: string, listener: EventListener) => { listeners[name] = listener; }, close: vi.fn(),
+  });
+  const { result } = renderHook(() => useProductSearch());
+  act(() => result.current.setQuery('가방'));
+  await act(async () => { await result.current.submitSearch(); await Promise.resolve(); });
+  expect(result.current.searchState?.status).toBe('completed');
+  act(() => listeners.close(new Event('close')));
+  await act(async () => { await vi.advanceTimersByTimeAsync(5000); });
+  expect(apiMocks.getSearchState).toHaveBeenCalledTimes(1);
 });

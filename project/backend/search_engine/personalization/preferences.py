@@ -82,7 +82,7 @@ def conflicts_with_intent(preference: Preference, intent: SearchIntent) -> bool:
     preference_value_terms = _terms(preference.value)
     for criterion in [*intent.criteria, *intent.exclusions]:
         if (
-            criterion.source.value == "explicit"
+            criterion.source.value in {"explicit", "session_context", "external_agent"}
             and criterion.attribute.casefold() == preference.attribute.casefold()
             and not (preference_value_terms & _terms(str(criterion.value)))
         ):
@@ -90,7 +90,7 @@ def conflicts_with_intent(preference: Preference, intent: SearchIntent) -> bool:
     explicit = {
         term
         for criterion in [*intent.criteria, *intent.exclusions]
-        if criterion.source.value == "explicit"
+        if criterion.source.value in {"explicit", "session_context", "external_agent"}
         for term in _terms(str(criterion.value))
     }
     if preference.polarity == "negative":

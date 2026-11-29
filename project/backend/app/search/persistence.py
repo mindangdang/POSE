@@ -38,8 +38,10 @@ def _preference_from_row(row, owner_id: str) -> Preference:
         session_id=row.session_id,
         source=row.source,
         evidence_event_ids=row.evidence_event_ids,
-        embedding=row.embedding,
+        embedding=getattr(row, "embedding_payload", None) or row.embedding,
         embedding_space=row.embedding_space,
+        product_id=getattr(row, "product_id", None),
+        modality=getattr(row, "modality", "text"),
         created_at=row.created_at,
         updated_at=row.updated_at,
     )
@@ -121,7 +123,7 @@ async def persist_search(session_factory, session: SearchSession) -> None:
             for result in results:
                 from sqlalchemy import select
 
-                if await db.get(DocumentRow, result.document.document_id) is None:
+                if result.document.product is None and await db.get(DocumentRow, result.document.document_id) is None:
                     db.add(
                         DocumentRow(
                             document_id=result.document.document_id,
@@ -185,10 +187,13 @@ async def persist_preference(session_factory, preference: Preference, owner_id: 
             mode="json",
             exclude={"user_id", "id", "created_at", "updated_at"},
         )
+        values["embedding_payload"] = values.pop("embedding")
         if row is None:
             row = PreferenceRow(id=preference.id, user_id=int(owner_id), **values)
             db.add(row)
         else:
+            if row.user_id != int(owner_id):
+                raise HTTPException(status_code=404, detail="Preference not found")
             for key, value in values.items():
                 setattr(row, key, value)
             row.updated_at = datetime.now(timezone.utc)
@@ -233,6 +238,7 @@ async def persist_feedback_once(
                 mode="json",
                 exclude={"user_id", "id", "created_at", "updated_at"},
             )
+            values["embedding_payload"] = values.pop("embedding")
             if row is None:
                 db.add(PreferenceRow(id=preference.id, user_id=int(owner_id), **values))
             elif row.user_id != int(owner_id):

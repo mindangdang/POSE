@@ -14,6 +14,7 @@ from project.backend.search_engine.schemas import (
     CriterionOperator,
     CriterionValueType,
     SearchCandidate,
+    SearchIntent,
 )
 
 
@@ -413,3 +414,27 @@ def evaluate_expression(
         confidence=min((item.confidence for item in children), default=0.0),
         evaluations=[evaluation for child in children for evaluation in child.evaluations],
     )
+
+
+def assess_intent(document: SearchCandidate, intent: SearchIntent) -> tuple[list[CriterionEvaluation], bool, bool]:
+    """An expression owns its leaves; they must not also be ANDed as flat criteria."""
+    expression_ids: set[str] = set()
+    pending = [intent.condition] if intent.condition else []
+    hard_expression = False
+    while pending:
+        node = pending.pop()
+        if node.criterion:
+            expression_ids.add(node.criterion.id)
+            hard_expression |= node.criterion.is_hard_constraint
+        else:
+            pending.extend(node.operands)
+    evaluations, violated, unknown = assess_candidate(
+        document, [c for c in intent.criteria if c.id not in expression_ids],
+        [c for c in intent.exclusions if c.id not in expression_ids])
+    if intent.condition:
+        combined = evaluate_expression(intent.condition, document)
+        evaluations.extend(combined.evaluations)
+        if hard_expression:
+            violated |= combined.status == "violated"
+            unknown |= combined.status == "unknown"
+    return evaluations, violated, unknown

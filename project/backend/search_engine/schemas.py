@@ -7,6 +7,8 @@ from uuid import uuid4
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from project.backend.search_engine.products.entities import Product
+
 
 class CriterionOperator(str, Enum):
     EQ = "eq"
@@ -24,6 +26,7 @@ class CriterionSource(str, Enum):
     INFERRED = "inferred"
     USER_MEMORY = "user_memory"
     SESSION_CONTEXT = "session_context"
+    EXTERNAL_AGENT = "external_agent"
 
 
 class CriterionValueType(str, Enum):
@@ -48,6 +51,12 @@ class Criterion(BaseModel):
     is_hard_constraint: bool = False
     source: CriterionSource
 
+    @model_validator(mode="after")
+    def inferred_is_soft(self) -> "Criterion":
+        if self.source == CriterionSource.INFERRED and self.is_hard_constraint:
+            raise ValueError("Inferred requirements cannot be hard constraints")
+        return self
+
 
 class ConditionExpression(BaseModel):
     """Boolean composition for typed criteria using three-valued evaluation."""
@@ -60,6 +69,14 @@ class ConditionExpression(BaseModel):
 
     @model_validator(mode="after")
     def validate_expression(self) -> "ConditionExpression":
+        pending = [(self, 1)]
+        count = 0
+        while pending:
+            node, depth = pending.pop()
+            count += 1
+            if depth > 8 or count > 64:
+                raise ValueError("Conditions are limited to 8 levels and 64 nodes")
+            pending.extend((child, depth + 1) for child in node.operands)
         if self.criterion is not None:
             if self.operator is not None or self.operands:
                 raise ValueError("A leaf condition cannot have an operator or operands")
@@ -73,19 +90,64 @@ class ConditionExpression(BaseModel):
         return self
 
 
+class IntentSignal(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    value: str = Field(min_length=1, max_length=1000)
+    source: Literal["explicit_user_input", "session_context", "long_term_preference", "behavioral_signal", "llm_inference", "external_agent"] = "explicit_user_input"
+    confidence: float = Field(default=1, ge=0, le=1)
+    importance: float = Field(default=1, ge=0, le=1)
+    evidence: str | None = None
+
+
+class NeedHypothesis(IntentSignal):
+    product_categories: list[str] = Field(default_factory=list, max_length=5)
+
+
 class SearchIntent(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    original_query: str
-    objective: str
+    original_query: str = Field(max_length=2000)
+    objective: str = Field(min_length=1, max_length=4000)
     target_entity: str | None = None
-    rewritten_query: str
-    criteria: list[Criterion] = Field(default_factory=list)
-    exclusions: list[Criterion] = Field(default_factory=list)
+    rewritten_query: str = ""
+    target_categories: list[str] = Field(default_factory=list, max_length=10)
+    need_hypotheses: list[NeedHypothesis] = Field(default_factory=list, max_length=8)
+    functional_intents: list[IntentSignal] = Field(default_factory=list, max_length=10)
+    aesthetic_intents: list[IntentSignal] = Field(default_factory=list, max_length=10)
+    contextual_intents: list[IntentSignal] = Field(default_factory=list, max_length=10)
+    soft_preferences: list[IntentSignal] = Field(default_factory=list, max_length=10)
+    negative_preferences: list[IntentSignal] = Field(default_factory=list, max_length=10)
+    reference_product_ids: list[str] = Field(default_factory=list, max_length=5)
+    product_search_required: bool = True
+    criteria: list[Criterion] = Field(default_factory=list, max_length=30)
+    exclusions: list[Criterion] = Field(default_factory=list, max_length=30)
     condition: ConditionExpression | None = None
     sub_queries: list[str] = Field(default_factory=list, max_length=3)
     unresolved_information: list[str] = Field(default_factory=list)
     clarification_required: bool = False
+
+    @model_validator(mode="after")
+    def fill_rewrite(self) -> "SearchIntent":
+        if not self.rewritten_query:
+            self.rewritten_query = self.objective or self.original_query
+        known: dict[str, Criterion] = {}
+        pending = [self.condition] if self.condition else []
+        expression_flags: set[bool] = set()
+        all_criteria = [*self.criteria, *self.exclusions]
+        while pending:
+            node = pending.pop()
+            if node.criterion:
+                all_criteria.append(node.criterion)
+                expression_flags.add(node.criterion.is_hard_constraint)
+            else:
+                pending.extend(node.operands)
+        if len(expression_flags) > 1:
+            raise ValueError("A condition expression cannot mix hard and soft leaves")
+        for criterion in all_criteria:
+            if criterion.id in known and criterion != known[criterion.id]:
+                raise ValueError("A criterion ID must have one canonical definition")
+            known[criterion.id] = criterion
+        return self
 
 
 class SearchContext(BaseModel):
@@ -117,6 +179,8 @@ class EmbeddingSpace(BaseModel):
     model_version: str = Field(min_length=1)
     dimension: int = Field(gt=0)
     pooling_method: str = Field(min_length=1)
+    preprocessing_version: str = Field(default="text-v1", min_length=1)
+    normalization: Literal["l2", "none"] = "l2"
 
 
 class EmbeddingBatch(BaseModel):
@@ -163,8 +227,8 @@ class Preference(BaseModel):
 
     id: str = Field(default_factory=lambda: str(uuid4()))
     user_id: str | None = None
-    attribute: str
-    value: str
+    attribute: str = Field(min_length=1, max_length=120)
+    value: str = Field(min_length=1, max_length=3000)
     polarity: Literal["positive", "negative"] = "positive"
     weight: float = Field(default=0.5, ge=0, le=1)
     confidence: float = Field(default=1.0, ge=0, le=1)
@@ -175,6 +239,8 @@ class Preference(BaseModel):
     evidence_event_ids: list[str] = Field(default_factory=list)
     embedding: list[float] | None = None
     embedding_space: EmbeddingSpace | None = None
+    product_id: str | None = None
+    modality: Literal["text", "visual"] = "text"
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
@@ -183,6 +249,7 @@ class SearchCandidate(BaseModel):
     model_config = ConfigDict(extra="allow")
 
     document_id: str
+    product: Product | None = None
     canonical_url: str
     source_url: str
     title: str
@@ -232,6 +299,7 @@ class RankingFeatures(BaseModel):
     evidence_quality: float = Field(ge=0, le=1)
     content_availability: float = Field(ge=0, le=1)
     uncertainty: float = Field(ge=0, le=1)
+    negative_preference_match: float = Field(default=0, ge=0, le=1)
 
 
 class SearchResult(BaseModel):
@@ -256,11 +324,31 @@ class SearchTraceSpan(BaseModel):
 class SearchRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    query: str = Field(min_length=1, max_length=2000)
+    input_type: Literal["natural_language", "structured_intent"] = "natural_language"
+    query: str = Field(default="", max_length=2000)
+    intent: SearchIntent | None = None
     session_id: str | None = Field(default=None, min_length=1, max_length=36)
     personalization_enabled: bool = True
     limit: int = Field(default=10, ge=1, le=10)
     context: SearchContext = Field(default_factory=SearchContext)
+
+    @model_validator(mode="after")
+    def validate_input(self) -> "SearchRequest":
+        if self.input_type == "structured_intent":
+            if self.intent is None:
+                raise ValueError("structured_intent requires intent")
+            self.query = self.intent.original_query or self.intent.objective
+        elif not self.query.strip() or self.intent is not None:
+            raise ValueError("natural_language requires a nonempty query and no intent")
+        return self
+
+
+class NaturalLanguageSearchRequest(SearchRequest):
+    input_type: Literal["natural_language"] = "natural_language"  # type: ignore[assignment]
+
+
+class StructuredIntentSearchRequest(SearchRequest):
+    input_type: Literal["structured_intent"] = "structured_intent"  # type: ignore[assignment]
 
 
 class SearchResponse(BaseModel):
@@ -279,6 +367,9 @@ class SearchResponse(BaseModel):
     trace: list[SearchTraceSpan] = Field(default_factory=list)
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     completed_at: datetime | None = None
+    pipeline_version: str = "product-v1"
+    candidate_ids: list[str] = Field(default_factory=list)
+    channel_candidates: dict[str, list[str]] = Field(default_factory=dict)
 
 
 class FeedbackType(str, Enum):
@@ -289,6 +380,7 @@ class FeedbackType(str, Enum):
     RESULT_DISLIKE = "RESULT_DISLIKE"
     CRITERION_CORRECTION = "CRITERION_CORRECTION"
     PREFERENCE_UPDATE = "PREFERENCE_UPDATE"
+    PAIRWISE_PREFERENCE = "PAIRWISE_PREFERENCE"
 
 
 class SearchFeedback(BaseModel):
@@ -297,6 +389,7 @@ class SearchFeedback(BaseModel):
     idempotency_key: str = Field(min_length=1, max_length=200)
     search_id: str
     document_id: str | None = None
+    compared_document_id: str | None = None
     original_rank: int | None = Field(default=None, ge=1)
     feedback_type: FeedbackType
     feedback_reason: str | None = None
@@ -309,5 +402,9 @@ class SearchFeedback(BaseModel):
     def explicit_preference_for_learning(self) -> "SearchFeedback":
         if self.feedback_type == FeedbackType.PREFERENCE_UPDATE and self.preference is None:
             raise ValueError("PREFERENCE_UPDATE requires an explicit preference")
+        if self.feedback_type == FeedbackType.PAIRWISE_PREFERENCE and (
+            not self.document_id or not self.compared_document_id or self.document_id == self.compared_document_id
+        ):
+            raise ValueError("Pairwise feedback requires distinct exposed preferred and compared products")
         return self
 

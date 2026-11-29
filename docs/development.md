@@ -1,45 +1,71 @@
-# Development
+# Development and reproducibility
 
-## Fixture-first setup
-
-Requirements: Python 3.10+, Node.js 18+, npm, and `just`. From the repository root:
+Use Python 3.10+ (3.12 recommended), Node 22, npm and `just`.
 
 ```bash
 just setup
-cp project/backend/.env.example project/backend/.env
+cp project/backend/.env.example project/backend/.env # only if no existing .env
+cd project/frontend && npx playwright install chromium
 ```
 
-Keep `SEARCH_PROVIDER=fixture` for offline development. Authentication and persistent user data need the existing Google/JWT/database configuration. SerpApi, local llama.cpp, and model weights are optional.
+Select `SEARCH_PROVIDER=fixture` explicitly for synthetic offline operation. Fixture
+searches work without a database/LLM/GPU, but authenticated browser use still requires
+the existing JWT/login configuration. `test-harness.html` is a frontend fixture test
+entry, not a substitute for real authentication or models.
 
-## Commands
+`just backend`, `just frontend`, `just model-server`, `just dev`, `just smoke`,
+`just lint`, `just typecheck`, `just test`, `just test-integration`, `just test-e2e`,
+`just eval`, `just check` are supported. DB tests skip without `POSE_TEST_DATABASE_URL`;
+set it to a **disposable database named pose_test** to run them. Playwright tests mock
+transport and verify UI behavior; API and PostgreSQL tests separately execute real core.
 
 ```bash
-just dev          # backend, frontend, model server
-just backend
-just frontend
-just model-server # generic and legacy model routes; models load on first use
-just migrate      # uses ALEMBIC_DATABASE_URL, never silently NEON_DB_URL
-just lint
-just typecheck
-just test
-just test-e2e
-just eval
-just smoke
-just check
+ALEMBIC_DATABASE_URL=postgresql://user@localhost/pose_test just migrate
+POSE_TEST_DATABASE_URL=postgresql://user@localhost/pose_test just check
 ```
 
-The fixture test suite does not need a database or GPU model. `just setup` installs the lightweight POSE v2 runtime/dev packages plus npm dependencies without downloading Playwright browser binaries. Browser automation requires `cd project/frontend && npx playwright install chromium` once. `just test` runs Python unit tests plus Vitest; `just test-e2e` runs the fixture pipeline/API integration tests plus Playwright browser checks against a dedicated development harness.
+Migration 0005 is additive. Never reset a database or implicitly use NEON_DB_URL for
+migrations. Review SQL with `alembic -c project/backend/alembic.ini upgrade head --sql`
+using the explicit migration URL. Revisions 0001–0004 remain unchanged.
 
-## Database migration
+For actual product corpus operation use `SEARCH_PROVIDER=corpus`, the application's
+configured PostgreSQL, and the existing model server. Explicit import commands:
 
-For a disposable empty local database, set `ALEMBIC_DATABASE_URL` and run `just migrate`. Revision `0001_baseline` is an empty-database baseline; do not stamp it onto an existing legacy database. Revision `0002_generic_search` only adds generic search tables and enables pgvector. Back up a real database and review generated SQL before migration.
+```bash
+POSE_PRODUCT_DATABASE_URL=postgresql://user@localhost/pose_test \
+  .venv/bin/python -m project.backend.app.search.index_products --legacy
+POSE_PRODUCT_DATABASE_URL=postgresql://user@localhost/pose_test \
+  .venv/bin/python -m project.backend.app.search.index_products --feed /absolute/products.json
+```
 
-## Local models
+Use only data you are authorized to store. `--hashing` explicitly creates a diagnostic
+hash index when no real encoder exists. A `--vectors /absolute/vectors.json` manifest
+can attach trusted precomputed representations. Each entry requires `product_id`,
+`channel`, matching `content_hash`, and `vector: {space: ..., values: [...]}`. Unknown
+channels/stale content are rejected. Legacy image/title vectors are not copied without
+provenance. Legacy prices remain observation-time unknown.
 
-Set `GPU_SERVER_URL=http://localhost:8001`, `EMBEDDING_MODEL=BAAI/bge-m3`, and `RERANKER_MODEL=BAAI/bge-reranker-v2-m3`. Start `just model-server`. The first embedding/rerank request loads weights and may download them. Without a model server, the backend uses deterministic fallback vectors and no cross-encoder score.
+The model server needs the optional Torch/Transformers dependencies from the heavyweight
+requirements. Set `GPU_SERVER_URL`; LLM interpretation needs `LLM_BASE_URL` and optional
+`LLM_MODEL`/`LLM_API_KEY`. Model failures are visible; they never enable synthetic products.
+SerpApi Organic is only in the offline document baseline; there is no enabled live
+Shopping adapter. Credential or account permission is not assumed from an API document.
 
-For LLM intent parsing, start a local llama.cpp OpenAI-compatible server and set `LLM_BASE_URL`, optional `LLM_MODEL`, and optional `LLM_API_KEY`. Structured JSON parsing is validated through `SearchIntent`; any transport or output error falls back to deterministic parsing.
+AutoRAG uses `uv` plus its own Python 3.12 environment, not the backend environment:
 
-## Smoke checks and external services
+```bash
+just setup-autorag
+just eval
+just eval-autorag
+```
 
-`just smoke` runs one fixture search and asserts a completed response without API keys. Real SerpApi and real-model smoke tests are intentionally opt-in and require configured local credentials/services. Do not put secrets in test output.
+The upstream commit is pinned in `evaluation/requirements-autorag.txt`. To exercise
+an evaluated diagnostic configuration, set for example:
+
+```text
+PRODUCT_PIPELINE_CONFIG=project/backend/search_engine/evaluation/configs/product_autorag_runtime.json
+```
+
+The config is loaded at runtime; absolute paths are also supported. It records dataset
+version/development selection. The AutoRAG-derived file transfers shared candidate depth
+only. See evaluation.md for exact limitations and the upstream torch atexit warning.
