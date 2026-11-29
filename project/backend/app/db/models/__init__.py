@@ -12,9 +12,11 @@ from project.backend.app.db.models.search import (
     UserPreference,
 )
 from project.backend.app.db.models.user import User
+from project.backend.app.db.models.product_search import IndexedProduct, ProductOffer, ProductVector
 
 __all__ = [
     "Document", "DocumentEmbedding", "EventLog", "Product", "SavedPost",
     "SearchFeedback", "SearchImpression", "SearchSession", "SearchTrace",
     "Shop", "User", "UserPreference",
+    "IndexedProduct", "ProductOffer", "ProductVector",
 ]

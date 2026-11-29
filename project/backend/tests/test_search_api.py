@@ -13,7 +13,7 @@ from project.backend.app.runtime.sessions import SearchSession, SearchSessionReg
 from project.backend.app.search.persistence import load_preferences
 from project.backend.app.search.routes import add_feedback
 import project.backend.app.search.routes as search_routes
-from project.backend.search_engine.pipeline import SearchPipeline
+from project.backend.search_engine.evaluation.legacy_pipeline import SearchPipeline
 from project.backend.search_engine.schemas import (
     Preference,
     SearchCandidate,

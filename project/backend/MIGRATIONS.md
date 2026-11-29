@@ -10,14 +10,9 @@ Revision `0001_baseline` creates the normalized schema on an **empty** database.
 It must not be stamped onto the legacy database: the old `saved_posts` columns
 and the new ORM metadata are materially different.
 
-Before rebuilding production:
-
-1. Preserve a backup or Neon restore point even when the old data is disposable.
-2. Create an empty Neon branch and run `alembic upgrade head` there.
-3. Start the application against that branch and test crawl, save, feed,
-   product deletion, and user deletion behavior.
-4. Only after validation, reset production through the provider's explicit
-   database/branch workflow and run `alembic upgrade head` against the empty DB.
+For an existing deployment, inspect its actual schema/revision and apply only reviewed
+additive migrations. Do not reset or rebuild production as part of product retrieval.
+Use a disposable empty database to verify the complete migration history.
 
 Do not use `alembic stamp` to move the legacy schema to this revision. Stamping
 records only a version number and would leave the actual tables incompatible.
@@ -42,3 +37,10 @@ Autogenerate ignores database-only objects and rejects generated table/column
 drops. Destructive migrations must be handwritten and explicitly reviewed.
 Downgrading the baseline additionally requires `ALEMBIC_ALLOW_DESTRUCTIVE=1` and
 must only be done on a disposable database.
+
+## Product retrieval revision 0005
+
+Adds search_products, product_offers, exact product_vectors, and flexible preference
+embedding payload/product/modality columns. No fashion table or prior migration is
+rewritten. SQL was generated and upgrades 0001 through 0005 were applied to a new local
+PostgreSQL 18 + pgvector database named pose_test. Production migration is unverified.

@@ -1,85 +1,54 @@
-# POSE — Personalized Intent-Aware Search Engine
+# POSE — Intent-Grounded Product Retrieval
 
-POSE is evolving from a fashion metasearch product into a generic, intent-aware web search engine. The v2 workflow understands explicit and inferred criteria, retrieves query-relevant user preferences, combines external, sparse, and dense retrieval, checks available evidence, and ranks by user utility. The v2 API and data model are additive; existing fashion search, product/feed, and FashionSigLIP functionality remain available as legacy paths.
+POSE turns user or agent intent into personalized **product candidates**, with observed
+merchant Offers, explicit constraints and evidence. It is retrieval infrastructure,
+not a new conversational shopping agent.
 
-## POSE v2 capabilities
+The online path is React → authenticated FastAPI `/api/v3` (v2 compatibility alias) →
+context encoder → exact product index → channel fusion → offer-aware verification and
+ranking. Structured intent bypasses LLM parsing. Query-only, concatenation and anchored
+fusion are measurable strategies; none is presented as a trained two-tower model.
 
-- Structured `SearchIntent`, criteria, exclusions, user preferences, and feedback validation with Pydantic.
-- Bounded FastAPI and LangGraph workflow with cancellation, query/concurrency/candidate/evidence budgets, and one deterministic refinement pass.
-- Google Organic SerpApi and offline fixture source adapters; BM25, BGE-M3 or deterministic hashing dense retrieval, and weighted RRF.
-- Hard-constraint filtering, unknown evidence handling, optional public-page verification, optional cross-encoder reranking, and utility ranking.
-- Authenticated REST/WebSocket API at `/api/v2`, additive Alembic schema, preference controls, and a generic React search interface.
-- Deterministic 30-case synthetic evaluation, B0–B8 baseline harness, JSON/CSV output, and optional AutoRAG Legacy export.
+Product/Offer persistence, full embedding-space compatibility, actual context-vector
+pgvector retrieval, negative preference penalties, feedback and product cards are
+implemented and tested. Actual BGE/image/LLM/provider execution remains unavailable in
+the verified environment. Twelve synthetic products are clearly labeled fixtures.
+An actual AutoRAG Legacy BM25 trial ran; full personalized AutoRAG optimization remains
+partial. See [implementation status](docs/implementation_plan.md).
 
-The fixture pipeline runs without external keys or model weights. Synthetic benchmark metrics are not human relevance judgments. The pgvector cache is wired but has not been exercised against a live PostgreSQL database. Automatic criterion-level preference learning, durable event replay, real provider/model evaluation, and production rollout remain follow-up work; see [implementation status](docs/implementation_plan.md).
-
-## Quick start
-
-Requirements: Python 3.10+, Node.js 18+, npm, and `just`.
+## Run
 
 ```bash
 just setup
-cp project/backend/.env.example project/backend/.env
-```
-
-The copied environment defaults to `SEARCH_PROVIDER=fixture`. Start the backend, frontend, and lazy model server together with:
-
-```bash
+cp project/backend/.env.example project/backend/.env # preserve an existing .env
 just dev
-```
-
-Useful independent commands:
-
-```bash
-just backend
-just frontend
-just model-server
 just smoke
-just test
-just test-e2e
-just eval
 just check
+just eval
 ```
 
-The local model server downloads BGE weights only on first inference. For local llama.cpp JSON intent parsing, set `LLM_BASE_URL` and optional `LLM_MODEL` in `project/backend/.env`. For external Google Organic search, set `SERPAPI_API_KEY` or `SERP_API_KEY` and `SEARCH_PROVIDER=serpapi`. Without a SerpApi key the pipeline falls back to fixture mode.
-
-## Database
-
-Search data uses an additive migration. Configure `ALEMBIC_DATABASE_URL` explicitly before running:
+Use `SEARCH_PROVIDER=fixture` explicitly for offline synthetic operation. Use `corpus`
+with a configured database and imported permitted product data for actual corpus search.
+There is no silent provider-to-fixture failover. Authentication remains required.
 
 ```bash
-just migrate
+ALEMBIC_DATABASE_URL=postgresql://user@localhost/pose_test just migrate
+POSE_TEST_DATABASE_URL=postgresql://user@localhost/pose_test just check
+just setup-autorag
+just eval-autorag
 ```
 
-Migration revision `0001_baseline` is only for an empty database. Do not stamp it onto an existing production schema. `0002_generic_search` adds generic search tables without deleting fashion records. Review [development guidance](docs/development.md) before migrating an existing database.
-
-## API
-
-The existing auth system protects search and preference operations. Generic endpoints include:
-
-| Method | Path | Purpose |
-| --- | --- | --- |
-| `POST` | `/api/v2/search` | Start a bounded search; returns `search_id` |
-| `GET` | `/api/v2/search/{search_id}` | Read status or recover the result |
-| `POST` | `/api/v2/search/{search_id}/clarify` | Add missing context and continue as a new search |
-| `POST` | `/api/v2/search/{search_id}/cancel` | Cancel an active search |
-| `POST` | `/api/v2/feedback` | Record idempotent feedback on an exposed result |
-| `GET/POST` | `/api/v2/preferences` | List or create preferences |
-| `PATCH/DELETE` | `/api/v2/preferences/{id}` | Update or delete a preference |
-| `WS` | `/api/v2/ws/{search_id}?token=...` | Receive owner-checked stage events |
-
-The model server provides generic `POST /embed`, `POST /embed/batch`, `POST /rerank`, and health endpoints. Legacy FashionSigLIP endpoints remain separate and retain their existing vector dimensions.
+Migrations use **only ALEMBIC_DATABASE_URL**. Revision 0005 is additive and preserves
+legacy products, offers' historical uncertainty, users, feeds and migration history.
+Fashion search/feed and their 768d model remain accessible through the existing legacy
+entry; their vectors are not mixed with generic BGE or hashing vectors.
 
 ## Documentation
 
-- [Architecture](docs/architecture.md)
-- [Search pipeline and budgets](docs/search_pipeline.md)
-- [Personalization and feedback](docs/personalization.md)
-- [Evaluation and AutoRAG](docs/evaluation.md)
-- [Development and migrations](docs/development.md)
-- [Phased implementation status](docs/implementation_plan.md)
-- [Agent/repository instructions](AGENTS.md)
-
-## Legacy fashion experience
-
-The original fashion search and saved-item feed have not been removed. The generic search UI includes a path back to the legacy fashion search. Existing product tables and 768-dimensional FashionSigLIP vectors are not mixed with the new 1024-dimensional BGE-M3 embeddings.
+- [Architecture](docs/architecture.md) and [audit baseline](docs/audit_baseline.md)
+- [API examples and pipeline](docs/search_pipeline.md)
+- [Preference memory and feedback](docs/personalization.md)
+- [Evaluation and real AutoRAG results](docs/evaluation.md)
+- [Development, import and migrations](docs/development.md)
+- [Implemented and remaining work](docs/implementation_plan.md)
+- [Repository instructions](AGENTS.md)

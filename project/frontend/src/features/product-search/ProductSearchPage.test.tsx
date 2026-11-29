@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { GenericSearchPage } from './GenericSearchPage';
+import { ProductSearchPage } from './ProductSearchPage';
 
 const result = {
   document: {
@@ -53,7 +53,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('GenericSearchPage', () => {
+describe('ProductSearchPage', () => {
   it('submits a generic search, shows evidence status, and sends feedback', async () => {
     const requests: Array<{ url: string; method: string; body?: Record<string, unknown> }> = [];
     const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -70,7 +70,7 @@ describe('GenericSearchPage', () => {
     });
     vi.stubGlobal('fetch', fetchMock);
 
-    render(<GenericSearchPage onUseLegacy={vi.fn()} />);
+    render(<ProductSearchPage onUseLegacy={vi.fn()} />);
     fireEvent.change(screen.getByLabelText('검색어'), { target: { value: 'quiet study cafe' } });
     fireEvent.click(screen.getByRole('checkbox', { name: '내 선호 반영' }));
     fireEvent.click(screen.getByRole('button', { name: '검색' }));
@@ -89,7 +89,7 @@ describe('GenericSearchPage', () => {
     const fetchMock = vi.fn(async () => jsonResponse({ detail: 'Search unavailable' }, 503));
     vi.stubGlobal('fetch', fetchMock);
 
-    render(<GenericSearchPage onUseLegacy={vi.fn()} />);
+    render(<ProductSearchPage onUseLegacy={vi.fn()} />);
     fireEvent.change(screen.getByLabelText('검색어'), { target: { value: 'search query' } });
     fireEvent.click(screen.getByRole('button', { name: '검색' }));
 

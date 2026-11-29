@@ -35,6 +35,7 @@ async def test_postgres_feedback_idempotency_and_session_preference_persistence(
     engine = create_async_engine(
         async_url,
         connect_args={"options": f"-c search_path={schema},public"},
+        execution_options={"schema_translate_map": {None: schema}},
     )
     tables = [
         User.__table__,

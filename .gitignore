@@ -8,6 +8,10 @@ __pycache__/
 **/.next/
 **/out/
 .env
+.venv*/
+.mypy_cache/
+.ruff_cache/
+project/backend/search_engine/evaluation/autorag_runs/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*

@@ -51,6 +51,7 @@ async def embed(request: EmbedRequest) -> dict[str, Any]:
             "embedding_dimension": dimension,
             "pooling_method": EMBEDDING_POOLING_METHOD,
             "normalized": request.normalize,
+            **generic_models.embedding_contract(request.normalize),
         }
     except Exception as exc:
         raise HTTPException(status_code=503, detail=f"Embedding model unavailable: {type(exc).__name__}") from exc
@@ -66,6 +67,7 @@ async def embed_batch(request: BatchEmbedRequest) -> dict[str, Any]:
             "embedding_dimension": 1024,
             "pooling_method": EMBEDDING_POOLING_METHOD,
             "normalized": request.normalize,
+            **generic_models.embedding_contract(request.normalize),
         }
     results: list[list[float]] = []
     try:
@@ -81,6 +83,7 @@ async def embed_batch(request: BatchEmbedRequest) -> dict[str, Any]:
             "embedding_dimension": len(results[0]) if results else 1024,
             "pooling_method": EMBEDDING_POOLING_METHOD,
             "normalized": request.normalize,
+            **generic_models.embedding_contract(request.normalize),
         }
     except Exception as exc:
         raise HTTPException(status_code=503, detail=f"Embedding model unavailable: {type(exc).__name__}") from exc

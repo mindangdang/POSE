@@ -10,7 +10,7 @@ from project.backend.search_engine.models import ModelServerClient
 from project.backend.search_engine.personalization.encoder import QueryEncoder
 from project.backend.search_engine.personalization.embedding import refresh_preference_embedding
 from project.backend.search_engine.personalization.preferences import Preference
-from project.backend.search_engine.pipeline import SearchPipeline
+from project.backend.search_engine.evaluation.legacy_pipeline import SearchPipeline
 from project.backend.search_engine.ranking.constraints import (
     SemanticJudgment,
     evaluate_criterion,
@@ -450,7 +450,7 @@ async def test_preference_embedding_is_saved_with_its_space() -> None:
 
 
 def test_invalid_serpapi_configuration_never_selects_fixture_implicitly(monkeypatch) -> None:
-    import project.backend.search_engine.pipeline as pipeline_module
+    import project.backend.search_engine.evaluation.legacy_pipeline as pipeline_module
 
     monkeypatch.setattr(
         pipeline_module,

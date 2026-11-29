@@ -16,8 +16,12 @@ def tokenize(text: str) -> list[str]:
 
 
 def bm25_scores(query: str, documents: list[SearchCandidate], k1: float = 1.5, b: float = 0.75) -> list[float]:
+    return bm25_text_scores(query, [" ".join((d.title, d.snippet, d.content)) for d in documents], k1, b)
+
+
+def bm25_text_scores(query: str, texts: list[str], k1: float = 1.5, b: float = 0.75) -> list[float]:
     query_terms = tokenize(query)
-    tokenized = [tokenize(" ".join((d.title, d.snippet, d.content))) for d in documents]
+    tokenized = [tokenize(text) for text in texts]
     if not tokenized:
         return []
     lengths = [len(tokens) for tokens in tokenized]

@@ -83,6 +83,8 @@ class ModelServerClient:
                 model_version=data["model_version"],
                 dimension=data["embedding_dimension"],
                 pooling_method=data["pooling_method"],
+                preprocessing_version=data.get("preprocessing_version", "text-v1"),
+                normalization=data.get("normalization", "l2" if data.get("normalized", True) else "none"),
             )
             return EmbeddingBatch(space=space, embeddings=embeddings)
         except (httpx.HTTPError, ValueError, TypeError, KeyError):

@@ -4,7 +4,7 @@ from __future__ import annotations
 import pytest
 import httpx
 
-from project.backend.search_engine.pipeline import SearchPipeline
+from project.backend.search_engine.evaluation.legacy_pipeline import SearchPipeline
 from project.backend.search_engine.evaluation.baselines import baseline_rankings
 from project.backend.search_engine.retrieval.cache import document_content_hash
 from project.backend.search_engine.ranking.utility_ranker import rank_candidates

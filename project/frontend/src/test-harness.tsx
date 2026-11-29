@@ -1,8 +1,8 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 
-import { GenericSearchPage } from './features/generic-search/GenericSearchPage';
+import { ProductSearchPage } from './features/product-search/ProductSearchPage';
 
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
-  <GenericSearchPage onUseLegacy={() => undefined} />,
+  <ProductSearchPage onUseLegacy={() => undefined} />,
 );

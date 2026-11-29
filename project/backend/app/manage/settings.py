@@ -23,7 +23,8 @@ class Settings(BaseSettings):
     supabase_key: str | None = None
     serp_api_key: str | None = None
     serpapi_api_key: str | None = None
-    search_provider: str = "serpapi"
+    search_provider: str = "corpus"
+    product_pipeline_config: str | None = None
     llm_base_url: str | None = None
     llm_model: str | None = None
     llm_api_key: str | None = None
